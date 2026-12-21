@@ -70,6 +70,7 @@ void Renderer::InitEnviromentMapTexture()
 void Renderer::RenderFramebuffer(Shader& shader)
 {
     shadowMapTexture->BindTexture();
+    //frameBufferTexture->BindTexture();
     shader.Activate();
     shader.SetUniformInt("postProcessEffect", ContentManager::GlobalPostProcessMode);
     glBindVertexArray(frameBufferVao);

@@ -6,5 +6,6 @@ enum eCameraMode :uint8_t
 	Free,
 	TopDown,
 	Attached,
-	Paused
+	Paused,
+	EnviromentMap
 };

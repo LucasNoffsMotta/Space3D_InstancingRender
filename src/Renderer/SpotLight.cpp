@@ -9,6 +9,7 @@ SpotLight::SpotLight(int index, eLightType type)
 {
 	this->lightIndex = index;
 	this->type = type;
+	SetFrustrumProjection();
 }
 
 
@@ -30,8 +31,15 @@ eLightType SpotLight::GetLightType()
 	return this->type;
 }
 
-void SpotLight::SetDirection(glm::vec3 dir)
+
+void SpotLight::SetFrustrumProjection()
 {
-	this->direction = dir;
+	const float fov = 90.f;
+	const float aspect_ratio = 1.f;
+	const float near = 0.1f;
+	const float far = 100.f;
+
+	FrustrumProjection = glm::perspective(glm::radians(fov), aspect_ratio, near, far);
 }
+
 

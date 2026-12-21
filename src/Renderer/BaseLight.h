@@ -25,6 +25,11 @@ protected:
     glm::vec3 scale = glm::vec3(1);
     eLightType type;
     bool castShadows = false;
+
+
+    glm::mat4 FrustrumProjection;
+    glm::mat4 View = glm::mat4(1.f);
+    glm::mat4 LightSpaceMatrix = glm::mat4(1.f);
     
 public:
     BaseLight();
@@ -44,12 +49,25 @@ public:
     glm::vec4& GetVec4Diffuse();
     glm::vec4& GetVec4Specular();
 
-    virtual void SetDirection(glm::vec3 dir);
-    virtual glm::vec3& GetDirection();
+
+    void SetDirection(glm::vec3 dir);
+    glm::vec3& GetDirection();
 
     std::string SetBaseUniforms(Shader& shader);
     virtual void SetUniforms(Shader& shader);
     std::string GetLightStrucUniformName();
     virtual eLightType GetLightType();
-    glm::vec3 GetWorldPosition();
+    glm::vec3& GetWorldPosition();
+
+    /*
+    *  SHADOWMAP 
+    */
+
+    virtual void SetFrustrumProjection();
+    glm::mat4& GetLightSpaceMatrix();
+    void SetLightSpaceMatrix(glm::mat4 spaceMatrix);
+    glm::mat4& GetFrustrumProjection();
+    glm::mat4& GetView();
+    void SetCastShadows(bool castShadows) { this->castShadows = castShadows; };
+    bool& GetCastShadows() { return this->castShadows; };
 };

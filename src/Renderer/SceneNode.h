@@ -20,6 +20,7 @@ private:
 	eHierarchyLevel level;
 	std::vector<SceneNode*> children;
 	std::map<float, Entity*> GetOrderedTranslucidEntities();
+	Camera* Camera;
 
 
 	void UpdateController();
@@ -29,7 +30,12 @@ private:
 	void RenderWired(Shader* shader);
 	void RenderStencilTestOn(Shader* shader);
 	void RenderSkyBox(Shader* shader);
-	void SetViewMatrix(bool updateCamera, bool enviromentMap, glm::mat4 view);
+
+	void SetViewMatrixOnEnviromentMap(glm::mat4& modelView);
+	void SetViewMatrixOnFirstPersonCamera();
+	void SetViewMatrix(eCameraMode mode);
+	void SetViewMatrixOnTopDownCamera();
+
 	void SetUpNodeLightsUniforms(Shader* shader);
 	void SetRenderModeOnMainShader(eRenderMode mode, Shader* mainShader);
 
@@ -45,6 +51,6 @@ public:
 	void RenderNode();
 	void SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::vec3 scale);
 	void SetProjectionMatrix(glm::mat4& projection);
-	void UpdateNode(bool updateCamera, bool enviromentMap, glm::mat4 view=glm::mat4(1));
+	void UpdateNode(eCameraMode mode);
 	eHierarchyLevel GetNodeLevel() { return this->level; };
 };

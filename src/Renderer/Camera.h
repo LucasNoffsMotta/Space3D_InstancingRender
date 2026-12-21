@@ -11,6 +11,7 @@
 #include "../Helper/eCameraMode.h"
 
 
+
 class SpotLight;
 
 
@@ -26,11 +27,15 @@ private:
 	glm::vec3 topDownDirection = glm::vec3(-0.00205945, -0.765213 ,-0.643773);
 	glm::vec3 topDownPosition = glm::vec3(0, 10, 0);
 	glm::mat4 Projection = glm::mat4(1.f);
+
 	float fov = 45.f;
 	float nearPlane = 0.1f;
 	float farPlane = 6000.f;
 
 public:
+	//Test
+	glm::mat4 FrustrumPerspectiveProjection = glm::mat4(1.f);
+
 	float Yaw = -90.0f;
 	eCameraMode mode = eCameraMode::Free;
 	float cameraLight = 1;
@@ -44,6 +49,7 @@ public:
 	glm::vec3 CameraUp;
 	glm::mat4 CalculateView();
 	glm::mat4& GetProjection();
+	glm::mat4& GetTestPerspectiveProjection();
 	float& GetFov();
 	float& GetNearPlane();
 	float& GetFarPlane();

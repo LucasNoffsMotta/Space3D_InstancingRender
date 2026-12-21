@@ -143,7 +143,7 @@ void SceneManager::LoadModelsAndSetPositions()
     */
 
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(9.f, 6.f, 1.f), glm::vec3(1.f), 0.f, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(9.f, 3.f, 1.f), glm::vec3(1.f), 0.f, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
    // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
@@ -189,8 +189,10 @@ void SceneManager::LoadGlobalLigths()
     //DIR
     glm::vec3 directionalDir = glm::vec3(-0.2f, -1.0f, -0.3f);
     glm::vec3 ambient = glm::vec3(0.1f);
-    glm::vec3 diff = glm::vec3(1.0f);
+    glm::vec3 diff = glm::vec3(0.1f);
     glm::vec3 spec = glm::vec3(0.0f);
+    glm::vec3 pos = glm::vec3(7.f, 8.f, 1.f);
+
 
     for (int i = 0; i < 1; i++)
     {
@@ -200,13 +202,14 @@ void SceneManager::LoadGlobalLigths()
         ContentManager::DirectionalLights[std::to_string(i)]->SetDiffuse(diff);
         ContentManager::DirectionalLights[std::to_string(i)]->SetAmbient(ambient);
         ContentManager::DirectionalLights[std::to_string(i)]->SetCastShadows(true);
+        ContentManager::DirectionalLights[std::to_string(i)]->SetPosition(pos);
         GlobalLights.push_back(ContentManager::DirectionalLights[std::to_string(i)].get());
     }
 
     //SPOT
-    glm::vec3 spotPos = ContentManager::Cameras["main"]->CameraPos; 
-    glm::vec3 direction = ContentManager::Cameras["main"]->CameraFront;
-    glm::vec3 spotColor = glm::vec3(1, 1, 0.1);
+    glm::vec3 spotPos = glm::vec3(9.f, 6.f, 1.f);
+    glm::vec3 direction = glm::vec3(0, -1, 1);
+    glm::vec3 spotColor = glm::vec3(1.f, 1.f, 0.1f);
 
     for (int i = 0; i < ContentManager::MAX_SPOT_LIGHTS; i++)
     {
@@ -229,7 +232,7 @@ void SceneManager::InitScene(Window& window)
     LoadProjectionMatrix();
     InitFramebuffer();
     ContentManager::GlobalRenderer->InitUniformBufferObjects();
-    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras["main"]->GetProjection());
+    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras[eCameraMode::Free]->GetProjection());
     ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights["0"]);
     LoadModelsAndSetPositions();
     ContentManager::GlobalRenderer->GetAllLoadedModels();
@@ -248,8 +251,8 @@ void SceneManager::LoadCameraAndControllers()
 
     Camera* BaseCamera = new Camera(mainCameraPos, mainCameraFront, camUp);
     Camera* SecondCamera = new Camera(mapCameraPos, mapCameraFront, camUp);
-    ContentManager::AddCamera(BaseCamera, "main");
-    ContentManager::AddCamera(SecondCamera, "second");
+    ContentManager::AddCamera(BaseCamera, eCameraMode::Free);
+    ContentManager::AddCamera(SecondCamera, eCameraMode::TopDown);
 
     ContentManager::AddController("main");
     ContentManager::Controllers["main"]->windowReference = ContentManager::mainWindow;
@@ -366,14 +369,17 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
         view = glm::lookAt(modelOrigin, modelOrigin + targetVectors[i], upVectors[i]);
 
         ContentManager::GlobalRenderer->GetEnviromentMapTexture()->SetCubemapFaceToRenderOn(i);
+
         glClearColor(0, 0, 0, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
+        Shader* shader = RootShaderMap[eRenderMode::FullRender];
+        shader->Activate();
         //Deactivate reflective object to get a clean enviroment map
         DynamicReflectiveObject->SetModelIsActive(false);
 
-        RootNode->UpdateNode(false, true, view);
-
+        ContentManager::GlobalRenderer->FillUboMatricesView(view);
+        ContentManager::GlobalRenderer->RenderAllEntities(shader);
         DynamicReflectiveObject->SetModelIsActive(true);
 
         if (!ContentManager::GlobalRenderer->screnShotTaken)
@@ -414,22 +420,19 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
 
 void SceneManager::DrawShadowMap()
 {
-    Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
-    shader->Activate();
-    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
-
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
     glClear(GL_DEPTH_BUFFER_BIT);
 
     glCullFace(GL_FRONT); //Prevent Peter Pan effect on shadows
+    Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
+    shader->Activate();
+    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
     glCullFace(GL_BACK);
-
     ContentManager::GlobalRenderer->UnbindFramebuffer();
-
-
     glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
+    glClear(GL_DEPTH_BUFFER_BIT);
 }
 
 void SceneManager::UpdateSceneComponents()
@@ -437,8 +440,8 @@ void SceneManager::UpdateSceneComponents()
     ContentManager::GetGlobalRenderMode(ContentManager::Controllers["main"]);
     ContentManager::Controllers["main"]->GetMouseScreenPos();
     ContentManager::Controllers["main"]->GetInput();
-    ContentManager::Cameras["main"]->CalculateProjection();
-    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras["main"]->GetProjection());
+    ContentManager::Cameras[eCameraMode::Free]->CalculateProjection();
+    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras[eCameraMode::Free]->GetProjection());
 }
 
 void SceneManager::DrawToFramebuffer()
@@ -450,7 +453,7 @@ void SceneManager::DrawToFramebuffer()
     this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
 
     //Draw to framebuffer texture
-    RootNode->UpdateNode(false, false);
+    RootNode->UpdateNode(eCameraMode::TopDown);
 
     //Clear and unbind the fbo
     ContentManager::GlobalRenderer->UnbindFramebuffer();
@@ -473,17 +476,14 @@ void SceneManager::DrawToEnviromentMap()
 void SceneManager::DrawScene()
 {
     //Draw Scene nodes recursively:
-    RootNode->UpdateNode(true, false);
+    RootNode->UpdateNode(eCameraMode::Free);
+
 }
 
 void SceneManager::DrawRotatingModel()
 {
-
-    glClear(GL_DEPTH_BUFFER_BIT);
-
     //Render rotating model
-    ContentManager::GlobalRenderer->RenderDisplayModel(ContentManager::Shaders[eRenderMode::ModelDisplay]);
-
+    //ContentManager::GlobalRenderer->RenderDisplayModel(ContentManager::Shaders[eRenderMode::ModelDisplay]);
 }
 
 void SceneManager::DrawPostProcessTexture()
@@ -517,7 +517,7 @@ void SceneManager::RenderScene()
 
 void SceneManager::LoadProjectionMatrix()
 {
-    ContentManager::Cameras["main"]->CalculateProjection();
+    ContentManager::Cameras[eCameraMode::Free]->CalculateProjection();
 }
 
 void SceneManager::InitHierarchyStructs()

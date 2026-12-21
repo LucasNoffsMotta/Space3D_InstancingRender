@@ -6,6 +6,7 @@ DirectionalLight::DirectionalLight(int index, eLightType type)
 	color = glm::vec3(0.001f, 0.001f, 0.05f);
 	this->lightIndex = index;
 	this->type = type;
+	SetFrustrumProjection();
 }
 
 void DirectionalLight::SetDirection(glm::vec3& dir)
@@ -28,42 +29,10 @@ void DirectionalLight::SetSpecular(glm::vec3& spec)
 	this->specular = spec;
 }
 
-void DirectionalLight::SetFrustrumPosition(glm::vec3 newPos)
-{
-	FrustrumPosition = newPos;
-}
 
-glm::vec3& DirectionalLight::GetFrustrumPosition()
+void DirectionalLight::SetFrustrumProjection()
 {
-	return FrustrumPosition;
-}
-
-glm::vec3& DirectionalLight::GetDirection()
-{
-	return direction;
-}
-
-glm::mat4& DirectionalLight::GetLightSpaceMatrix()
-{
-	LightSpaceMatrix = glm::mat4(1.f);
-	LightSpaceMatrix = FrustrumProjection * GetView();
-	return LightSpaceMatrix;
-}
-
-glm::mat4& DirectionalLight::GetFrustrumProjection()
-{
-	return this->FrustrumProjection;
-}
-
-glm::mat4& DirectionalLight::GetView()
-{
-	View = glm::lookAt(
-		FrustrumPosition,
-		direction,
-		glm::vec3(0, 1, 0)
-	);
-
-	return View;
+	FrustrumProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
 }
 
 

@@ -4,7 +4,7 @@ BaseLight::BaseLight()
 {
 }
 
-glm::vec3 BaseLight::GetWorldPosition()
+glm::vec3& BaseLight::GetWorldPosition()
 {
 	return this->position;
 }
@@ -89,6 +89,7 @@ glm::vec4& BaseLight::GetVec4Specular()
 
 void BaseLight::SetDirection(glm::vec3 dir)
 {
+	this->direction = dir;
 }
 
 glm::vec3& BaseLight::GetDirection()
@@ -107,6 +108,38 @@ std::string BaseLight::SetBaseUniforms(Shader& shader)
 
 void BaseLight::SetUniforms(Shader& shader)
 {
+}
+
+glm::mat4& BaseLight::GetFrustrumProjection()
+{
+	return FrustrumProjection;
+}
+
+void BaseLight::SetFrustrumProjection()
+{
+}
+
+glm::mat4& BaseLight::GetLightSpaceMatrix()
+{
+	LightSpaceMatrix = glm::mat4(1.f);
+	LightSpaceMatrix = FrustrumProjection * GetView();
+	return LightSpaceMatrix;
+}
+
+void BaseLight::SetLightSpaceMatrix(glm::mat4 spaceMatrix)
+{
+	this->LightSpaceMatrix = spaceMatrix;
+}
+
+glm::mat4& BaseLight::GetView()
+{
+	View = glm::lookAt(
+		this->position,
+		this->position + this->direction,
+		glm::vec3(0.f, 1.f, 0.f)
+	);
+
+	return View;
 }
 
 std::string BaseLight::GetLightStrucUniformName()

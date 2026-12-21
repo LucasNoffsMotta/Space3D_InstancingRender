@@ -105,7 +105,7 @@ float ShadowCalculation(vec4 fragPosLightSpace, vec3 lightDir)
 	projCoords = projCoords * 0.5 + 0.5; 
 	float closestDepth = texture(material.texture_shadowmap, projCoords.xy).r;  
 	float currentDepth = projCoords.z;  
-	float bias = max(0.05 * (1.0 - dot(fs_in.FragmentShader_Normal, lightDir)), 0.005);  
+	float bias = max(0.00025f * (1.0 - dot(fs_in.FragmentShader_Normal, lightDir)), 0.000005);  
 	float shadow = currentDepth - bias > closestDepth  ? 1.0 : 0.0;  
 
 	if (projCoords.z > 1.f)
@@ -121,7 +121,7 @@ float ShadowCalculation(vec4 fragPosLightSpace, vec3 lightDir)
 }
 
 
-vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColor)
+vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColor, float shadow)
 {
 	vec3 localAmbient;
 	vec3 localDiffuse;
@@ -137,9 +137,6 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 	vec3 halfwayDir = normalize(lightDir + viewDir);
 	float spec = pow(max(dot(Normal, halfwayDir), 0.0), material.shininess);
 
-	//Shadow
-	float shadow = ShadowCalculation(fs_in.FragPosLightSpace, lightDir);
-
 	if (!material.useColor) {
 
 		localAmbient = ambient.rgb * diffuseColor.xyz; 
@@ -154,10 +151,11 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 		localSpecular = specular.rgb * spec * material.color.rgb;
 	}
 
-	return (localAmbient + (1.0f - shadow) * (localDiffuse + localSpecular));
+	return localAmbient + localDiffuse + localSpecular;
+	//return (localAmbient + (1.f - shadow) * (localDiffuse + localSpecular));
 }
 
-vec3 GetPointLight(PointLight light, vec3 Normal, vec3 fragPos, vec3 viewDir, vec4 diffuseColor, vec3 specularColor)
+vec3 GetPointLight(PointLight light, vec3 Normal, vec3 fragPos, vec3 viewDir, vec4 diffuseColor, vec3 specularColor, float shadow)
 {
 	vec3 ambient;
 	vec3 diffuse;
@@ -193,11 +191,14 @@ vec3 GetPointLight(PointLight light, vec3 Normal, vec3 fragPos, vec3 viewDir, ve
 	diffuse *= atenuation;
 	specular *= atenuation;
 
-	return ambient + diffuse + specular;
+
+	
+	return (ambient +  diffuse + specular);
+	//return (ambient + (1.f - shadow) * (diffuse + specular));
 }
 
 
-vec3 GetSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir,  vec4 diffuseColor, vec3 specularColor)
+vec3 GetSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir,  vec4 diffuseColor, vec3 specularColor, float shadow)
 {
 	vec3 ambient;
 	vec3 diffuse;
@@ -238,7 +239,8 @@ vec3 GetSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir,  vec
 	diffuse *= atenuation * intensity;
 	specular *= atenuation * intensity;
 
-	return ambient + diffuse + specular;
+	//return (ambient +  diffuse + specular);
+	return (ambient + (1.f - shadow) * (diffuse + specular));
 }
 
 float GetFinalAlphaValue(vec4 diffuseColor, Material material)
@@ -255,7 +257,7 @@ float GetFinalAlphaValue(vec4 diffuseColor, Material material)
 }
 
 
-vec3 GetFullLitColorResult(vec4 diffuseColor)
+vec3 GetFullLitColorResult(vec4 diffuseColor, float shadow)
 {
 	vec3 normal = normalize(fs_in.FragmentShader_Normal);
 	vec3 viewDir = normalize(viewPos - fs_in.FragPos);
@@ -267,16 +269,16 @@ vec3 GetFullLitColorResult(vec4 diffuseColor)
 		specularColor = vec3(texture(material.texture_specular1, fs_in.texCoord));
 	}
 
-	result += GetDirLight(normal, viewDir, diffuseColor, specularColor);
+	result += GetDirLight(normal, viewDir, diffuseColor, specularColor, shadow);
 
 	for (int i = 0; i < MAX_POINTLIGHTS; i++)
 	{
-		result += GetPointLight(pointLight[i], normal, fs_in.FragPos, viewDir, diffuseColor, specularColor);
+		result += GetPointLight(pointLight[i], normal, fs_in.FragPos, viewDir, diffuseColor, specularColor, shadow);
 	}
 
 	for (int i = 0; i < MAX_SPOTLIGHTS; i++)
 	{
-		result += GetSpotLight(spotLight[i], normal, fs_in.FragPos, viewDir, diffuseColor, specularColor);
+		result += GetSpotLight(spotLight[i], normal, fs_in.FragPos, viewDir, diffuseColor, specularColor, shadow);
 	}
 
 	return result;
@@ -329,12 +331,23 @@ void main()
 		//vec3 R = refract(I, normalize(Normal), ratio);
 
 		vec4 reflectionColor =  vec4(texture(material.skybox, worldR).rgb, 1.0);
-		FragColor = mix(vec4(GetFullLitColorResult(diffuseColor), GetFinalAlphaValue(diffuseColor, material)), reflectionColor, 0.5);
+
+		//Shadow
+			
+		//Uncomment To render Direct Light shadows:
+		//vec3 lightDir = normalize(-direction.xyz);
+
+		vec3 lightDir = normalize(-spotLight[0].direction);
+		float shadow = ShadowCalculation(fs_in.FragPosLightSpace, lightDir);
+
+		FragColor = mix(vec4(GetFullLitColorResult(diffuseColor, shadow), GetFinalAlphaValue(diffuseColor, material)), reflectionColor, 0.5);
 		return;
 	}
 
 	else if (rm.Full_LightsAndReflection == 1 && HasReflectionTexture == 0)
 	{	
-		FragColor = vec4(GetFullLitColorResult(diffuseColor), GetFinalAlphaValue(diffuseColor, material));
+		vec3 lightDir = normalize(-direction.xyz);
+		float shadow = ShadowCalculation(fs_in.FragPosLightSpace, lightDir);
+		FragColor = vec4(GetFullLitColorResult(diffuseColor, shadow), GetFinalAlphaValue(diffuseColor, material));
 	}
 }

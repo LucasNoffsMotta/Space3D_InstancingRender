@@ -20,4 +20,6 @@ public:
 	PointLight(int index, eLightType type);
 	void SetUniforms(Shader& shader) override;
 	eLightType GetLightType() override;
+
+	void SetFrustrumProjection() override;
 };

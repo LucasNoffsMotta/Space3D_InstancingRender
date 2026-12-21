@@ -26,7 +26,7 @@ static class ContentManager
 public:
 	static std::unordered_map<eRenderMode, Shader*>  Shaders;
 	static std::unordered_map<std::string, glm::vec3> Colors;
-	static std::unordered_map<std::string, Camera*> Cameras;
+	static std::unordered_map<eCameraMode, Camera*> Cameras;
 	static std::unordered_map<std::string, Texture*> Textures;
 	static std::unordered_map<std::string, std::unique_ptr<DirectionalLight>> DirectionalLights;
 	static std::unordered_map<std::string, PointLight*> PointLights;
@@ -70,7 +70,7 @@ public:
 	static Shader* GetShader(eRenderMode shader);
 	static void InitColors();
 	static Entity* CreateEntity(eHierarchyLevel level, Model* model, glm::vec3 pos, glm::vec3 scale, float rotation, bool outline, bool isTranslucid);
-	static void AddCamera(Camera* cam, std::string name);
+	static void AddCamera(Camera* cam, eCameraMode mode);
 	static PointLight* AddPointLight(int index);
 	static void AddSpotLight(int index);
 	static void AddDirectionalLight(int index);

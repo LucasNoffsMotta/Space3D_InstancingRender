@@ -48,13 +48,20 @@ vec3 GetNightVisionEffect()
         return nightVisionColor;
 }
 
-
+float LinearizeDepth(float depth)
+{
+    float z = depth * 2.0 - 1.0; // Back to NDC 
+    return (2.0 * 0.1f * 100.f) / (100.f + 0.1f - z * (100.f - 0.1f));
+}
 
 void main()
 {
 //Debug: render depth map
+
+
       float depthValue = texture(screenTexture, TextCoord).r;
-      FragColor = vec4(vec3(depthValue), 1.0);
+     // FragColor = vec4(vec3(depthValue), 1.0);
+       FragColor = vec4(vec3(LinearizeDepth(depthValue) / 100.f), 1.0); // perspective
        return;
 
 //     FragColor = vec4(texture(screenTexture, TextCoord));

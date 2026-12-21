@@ -116,6 +116,11 @@ glm::mat4& Camera::GetProjection()
 	return Projection;
 }
 
+glm::mat4& Camera::GetTestPerspectiveProjection()
+{
+	return FrustrumPerspectiveProjection;
+}
+
 float& Camera::GetFov()
 {
 	return fov;
@@ -134,6 +139,7 @@ float& Camera::GetFarPlane()
 void Camera::CalculateProjection()
 {
 	Projection = glm::perspective(glm::radians(fov), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, nearPlane, farPlane);
+	FrustrumPerspectiveProjection = glm::perspective(glm::radians(15.f), 1.f, nearPlane, farPlane);
 }
 
 bool Camera::GetIsPaused()

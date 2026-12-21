@@ -14,11 +14,11 @@ void SceneNode::SetUpNodeLightsUniforms(Shader* shader)
 			Lights[i]->SetUniforms(*shader);
 		}
 
-		if (Lights[i]->GetLightType() == eLightType::Spot)
+	/*	if (Lights[i]->GetLightType() == eLightType::Spot)
 		{
-			Lights[i]->SetPosition(ContentManager::Cameras["main"]->CameraPos);
-			Lights[i]->SetDirection(ContentManager::Cameras["main"]->CameraFront);
-		}
+			Lights[i]->SetPosition(ContentManager::Cameras[eCameraMode::Free]->CameraPos);
+			Lights[i]->SetDirection(ContentManager::Cameras[eCameraMode::Free]->CameraFront);
+		}*/
 	}
 	
 	//Update Dir Light
@@ -164,10 +164,10 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	modelMatrix = entity->RotateMatrix(modelMatrix);
 	modelMatrix = glm::scale(modelMatrix, entity->GetScale() * scale);
 	shader->SetUniformMatrix4fv("model", modelMatrix);
-	shader->SetUniform3fv("viewPos", ContentManager::Cameras["main"]->CameraPos);
+	shader->SetUniform3fv("viewPos", Camera->CameraPos);
 
 	//Set light view matrix for shadow render:
-	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
 
 	entity->Draw(shader);
 
@@ -300,32 +300,51 @@ void SceneNode::RenderWired(Shader* shader)
 	//
 }
 
-//This is horrible! Need to think a better way of switching cameras
-void SceneNode::SetViewMatrix(bool updateCamera, bool enviromentMap, glm::mat4 modelView)
+void SceneNode::SetViewMatrixOnEnviromentMap(glm::mat4& modelView)
 {
-	glm::mat4 view = glm::mat4(1);
-
-	if (updateCamera) 	view = ContentManager::Cameras["main"]->Update(ContentManager::Controllers["main"]);
-
-	else
-	{
-		ContentManager::Cameras["second"]->CameraPos.x = ContentManager::Cameras["main"]->CameraPos.x;
-		ContentManager::Cameras["second"]->CameraPos.z = ContentManager::Cameras["main"]->CameraPos.z;
-
-		ContentManager::Cameras["second"]->CameraPos.x = ContentManager::Cameras["main"]->CameraPos.x;
-		ContentManager::Cameras["second"]->CameraPos.z = ContentManager::Cameras["main"]->CameraPos.z;
-		ContentManager::Cameras["second"]->CalculateDirectionYawOnly(ContentManager::Cameras["main"]->Yaw);
-		view = ContentManager::Cameras["second"]->CalculateView();
-	}
-
-	if (!enviromentMap) {
-		ContentManager::GlobalRenderer->FillUboMatricesView(view); 
-		return;
-	}
-
 	ContentManager::GlobalRenderer->FillUboMatricesView(modelView);
 }
 
+//This is horrible! Need to think a better way of switching cameras
+void SceneNode::SetViewMatrixOnFirstPersonCamera()
+{
+	glm::mat4 view = glm::mat4(1);
+	view = Camera->Update(ContentManager::Controllers["main"]);
+	ContentManager::GlobalRenderer->FillUboMatricesView(view);
+}
+
+void SceneNode::SetViewMatrix(eCameraMode mode)
+{
+	switch (mode)	
+	{
+	case Free:
+		SetViewMatrixOnFirstPersonCamera();
+		break;
+	case TopDown:
+		SetViewMatrixOnTopDownCamera();
+		break;
+	case Attached:
+		break;
+	case Paused:
+		break;
+	case EnviromentMap:
+		break;
+	default:
+		break;
+	}
+}
+
+void SceneNode::SetViewMatrixOnTopDownCamera()
+{
+	glm::mat4 view = glm::mat4(1);
+	Camera->CameraPos.x = ContentManager::Cameras[eCameraMode::Free]->CameraPos.x;
+	Camera->CameraPos.z = ContentManager::Cameras[eCameraMode::Free]->CameraPos.z;
+	Camera->CameraPos.x = ContentManager::Cameras[eCameraMode::Free]->CameraPos.x;
+	Camera->CameraPos.z = ContentManager::Cameras[eCameraMode::Free]->CameraPos.z;
+	Camera->CalculateDirectionYawOnly(ContentManager::Cameras[eCameraMode::Free]->Yaw);
+	view = Camera->CalculateView();
+	ContentManager::GlobalRenderer->FillUboMatricesView(view);
+}
 
 
 void SceneNode::SetProjectionMatrix(glm::mat4& projection)
@@ -348,7 +367,7 @@ std::map<float, Entity*> SceneNode::GetOrderedTranslucidEntities()
 
 	for (int i = 0; i < translucidGroup.size(); i++)
 	{
-		float distance = glm::length(ContentManager::Cameras["main"]->CameraPos - translucidGroup[i]->GetWorldPosition());
+		float distance = glm::length(Camera->CameraPos - translucidGroup[i]->GetWorldPosition());
 		orderedMap[distance] = translucidGroup[i];
 	}
 
@@ -361,16 +380,10 @@ void SceneNode::UpdateController()
 	Controller->GetInput();
 }
 
-void SceneNode::UpdateNode(bool updateCamera, bool enviromentMap, glm::mat4 view)
+void SceneNode::UpdateNode(eCameraMode mode)
 {
-	//Check for newly added entities:
-	if (this->level == eHierarchyLevel::NO_STENCIL_TEST && ContentManager::newEntityAdded)
-	{
-		Entity* newEntity = ContentManager::Entities[this->level].back();
-		AttatchEntity(newEntity);
-	}
-
-	SetViewMatrix(updateCamera, enviromentMap, view);
+	Camera = ContentManager::Cameras[mode];
+	SetViewMatrix(mode);
 	RenderNode();
 }
 

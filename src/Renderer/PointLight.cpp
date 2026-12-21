@@ -20,6 +20,7 @@ PointLight::PointLight(int index, eLightType type)
 {
 	this->lightIndex = index;
 	this->type = type;
+	SetFrustrumProjection();
 }
 
 void PointLight::SetUniforms(Shader& shader)
@@ -34,4 +35,15 @@ void PointLight::SetUniforms(Shader& shader)
 eLightType PointLight::GetLightType()
 {
 	return this->type;
+}
+
+
+void PointLight::SetFrustrumProjection()
+{
+	const float fov = 45.f;
+	const float aspect_ratio = 1.f;
+	const float near = 0.1f;
+	const float far = 100.f;
+
+	FrustrumProjection = glm::perspective(glm::radians(fov), aspect_ratio, near, far);
 }

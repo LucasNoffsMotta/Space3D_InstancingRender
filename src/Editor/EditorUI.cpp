@@ -64,6 +64,10 @@ void EditorUI::ShowMainMenu()
     // LIGHT OPTIONS
     */
 
+
+    /*
+    *   POINT LIGHTS
+    */
     if (ImGui::BeginMenu("Light Options"))
     {
         ImGui::BeginChild("child", ImVec2(LIGHT_MENU_SIZE, LIGHT_MENU_SIZE), ImGuiChildFlags_Borders);
@@ -83,7 +87,7 @@ void EditorUI::ShowMainMenu()
             ImGui::Separator();
         }
 
-        ///DIR LIGHT
+        ///DIR LIGHTS
 
         ImGui::Text("Direct Light");
         ImGui::Text("Color");
@@ -93,6 +97,15 @@ void EditorUI::ShowMainMenu()
 
         ImGui::Text("Direction");
         EditorUI::CreateLightDirectionOptions("Direction");
+
+        /*
+        *  SPOT LIGHT
+        */
+
+        ImGui::Text("Spot Light");
+        ImGui::SliderFloat("Pos X: ", &ContentManager::SpotLights["0"]->GetWorldPosition().x, -100.f, 100.f);
+        ImGui::SliderFloat("Pos Y: ", &ContentManager::SpotLights["0"]->GetWorldPosition().y, -100.f, 100.f);
+        ImGui::SliderFloat("Pos Z: ", &ContentManager::SpotLights["0"]->GetWorldPosition().z, -100.f, 100.f);
 
         ImGui::EndChild();
         ImGui::EndMenu();
@@ -126,11 +139,13 @@ void EditorUI::ShowMainMenu()
 
     if (ImGui::BeginMenu("Shadow Map Options"))
     {
-        ImGui::InputFloat("Light Frustrum Position X: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().x);
-        ImGui::InputFloat("Light Frustrum Position Y: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().y);
-        ImGui::InputFloat("Light Frustrum Position Z: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().z);
+        ImGui::InputFloat("Light Frustrum Position X: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().x);
+        ImGui::InputFloat("Light Frustrum Position Y: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().y);
+        ImGui::InputFloat("Light Frustrum Position Z: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().z);
         ImGui::EndMenu();
     }
+
+
 
 
   
@@ -307,17 +322,17 @@ void EditorUI::CreateCameraOptions()
     static float f = 10.f;
     static int n = 0;
     ImGui::SliderFloat("Camera Speed", &f, 0.0f, 10000.0f);
-    ContentManager::Cameras["main"]->SetMoveSpeed(f);
+    ContentManager::Cameras[eCameraMode::Free]->SetMoveSpeed(f);
 
     ImGui::InputFloat("Speed", &f, 0.1f);
-    ImGui::SliderFloat("Field Of View: ", &ContentManager::Cameras["main"]->GetFov(), 1.f, 360.f);
-    ImGui::SliderFloat("Near Plane: ", &ContentManager::Cameras["main"]->GetNearPlane(), 1.f, 10.f);
-    ImGui::SliderFloat("Far Plane: ", &ContentManager::Cameras["main"]->GetFarPlane(), 100.f, 10000.f);
+    ImGui::SliderFloat("Field Of View: ", &ContentManager::Cameras[eCameraMode::Free]->GetFov(), 1.f, 360.f);
+    ImGui::SliderFloat("Near Plane: ", &ContentManager::Cameras[eCameraMode::Free]->GetNearPlane(), 1.f, 10.f);
+    ImGui::SliderFloat("Far Plane: ", &ContentManager::Cameras[eCameraMode::Free]->GetFarPlane(), 100.f, 10000.f);
 }
 
 void EditorUI::ShowAppInfo()
 {
-    Camera* cam = ContentManager::Cameras["main"];
+    Camera* cam = ContentManager::Cameras[eCameraMode::Free];
     glm::vec3 camPos = cam->CameraPos;
     if (ImGui::BeginMenu("Info"))
     {

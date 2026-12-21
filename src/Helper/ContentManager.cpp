@@ -5,7 +5,7 @@
 
 std::unordered_map<eRenderMode, Shader*>                                    ContentManager::Shaders;
 std::unordered_map<std::string, glm::vec3>                                  ContentManager::Colors;
-std::unordered_map<std::string, Camera*>                                    ContentManager::Cameras;
+std::unordered_map<eCameraMode, Camera*>                                    ContentManager::Cameras;
 std::unordered_map<std::string, Texture*>                                   ContentManager::Textures;
 std::unordered_map<std::string, PointLight*>                                ContentManager::PointLights;
 std::unordered_map<std::string, std::unique_ptr<SpotLight>>                 ContentManager::SpotLights;
@@ -101,9 +101,9 @@ Entity* ContentManager::CreateEntity(eHierarchyLevel level, Model* model, glm::v
 }
 
 
-void ContentManager::AddCamera(Camera* cam, std::string name)
+void ContentManager::AddCamera(Camera* cam, eCameraMode mode)
 {
-    ContentManager::Cameras[name] = cam;
+    ContentManager::Cameras[mode] = cam;
 }
 
 PointLight* ContentManager::AddPointLight(int index)
