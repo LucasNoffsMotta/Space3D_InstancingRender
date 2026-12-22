@@ -102,10 +102,15 @@ void EditorUI::ShowMainMenu()
         *  SPOT LIGHT
         */
 
-        ImGui::Text("Spot Light");
+        ImGui::Text("Spot Light Position");
         ImGui::SliderFloat("Pos X: ", &ContentManager::SpotLights["0"]->GetWorldPosition().x, -100.f, 100.f);
         ImGui::SliderFloat("Pos Y: ", &ContentManager::SpotLights["0"]->GetWorldPosition().y, -100.f, 100.f);
         ImGui::SliderFloat("Pos Z: ", &ContentManager::SpotLights["0"]->GetWorldPosition().z, -100.f, 100.f);
+
+        ImGui::Text("Spot Light Direction");
+        ImGui::SliderFloat("Dir X: ", &ContentManager::SpotLights["0"]->GetDirection().x, -1.f, 1.f);
+        ImGui::SliderFloat("Dir Y: ", &ContentManager::SpotLights["0"]->GetDirection().y, -1.f, 1.f);
+        ImGui::SliderFloat("Dir Z: ", &ContentManager::SpotLights["0"]->GetDirection().z, -1.f, 1.f);
 
         ImGui::EndChild();
         ImGui::EndMenu();
@@ -134,7 +139,7 @@ void EditorUI::ShowMainMenu()
     }
 
     /*
-    *  SHADOW MAP OPTIONS
+    *  DIRECT LIGHT MAP SHADOW MAP OPTIONS
     */
 
     if (ImGui::BeginMenu("Shadow Map Options"))
@@ -145,10 +150,16 @@ void EditorUI::ShowMainMenu()
         ImGui::EndMenu();
     }
 
+    /*
+    *   TAKE SCREENSHOT
+    */
 
+    if (ImGui::BeginMenu("ScreenShot"))
+    {
+        if (ImGui::Button("Take Screenshot")) ContentManager::GlobalRenderer->ScreenShot("D:/Projetos/c++/OpenGL/VoidEngine/src/screenShot.png", ContentManager::mainWindow);
+        ImGui::EndMenu();
+    }
 
-
-  
 
     //if (ImGui::BeginMenu("Colors"))
     //{

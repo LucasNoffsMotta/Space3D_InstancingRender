@@ -7,5 +7,6 @@ enum eTextureType : uint8_t {
 	Specular,
 	Diffuse_CubeMap,
 	ReflectionMap,
-	ShadowMap
+	DirLight_ShadowMap,
+	SpotLight_ShadowMap
 };

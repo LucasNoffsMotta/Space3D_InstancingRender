@@ -4,9 +4,19 @@
 #include "PointLight.h"
 #include "SpotLight.h"
 #include "DirectionalLight.h"
-#include "Entity.h"
+#include "Entity.h" 
 #include "../Helper/eRenderMode.h"
 #include "../Helper/ContentManager.h"
+#include "../Helper/UniformConstants.h"
+
+
+struct RenderModeUniforms
+{
+	bool fullRender = false;
+	bool debugMode = false;
+	bool depthTest = false;
+	bool lightsOff = false;
+};
 
 
 class SceneNode
@@ -21,6 +31,7 @@ private:
 	std::vector<SceneNode*> children;
 	std::map<float, Entity*> GetOrderedTranslucidEntities();
 	Camera* Camera;
+	RenderModeUniforms renderModeUniforms;
 
 
 	void UpdateController();
@@ -38,6 +49,7 @@ private:
 
 	void SetUpNodeLightsUniforms(Shader* shader);
 	void SetRenderModeOnMainShader(eRenderMode mode, Shader* mainShader);
+	void SetRenderModeUniform(Shader* shader, RenderModeUniforms uniforms);
 
 public:
 	void SetShaderMap(std::unordered_map<eRenderMode, Shader*>& parentMap);

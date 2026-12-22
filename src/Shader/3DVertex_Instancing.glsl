@@ -13,9 +13,12 @@ out VS_OUT
      vec4 GeometryShader_normal;
      vec2 texCoord;
      mat4 View;
-     vec4 FragPosLightSpace;
+     vec4 DirLight_FragPosLightSpace;
+     vec4 SpotLight_FragPosLightSpace;
 } vs_out;
 
+uniform mat4 dirLightSpaceMatrix;
+uniform mat4 spotLightSpaceMatrix;
 
 layout (std140) uniform Matrices
 {
@@ -38,6 +41,10 @@ void main()
 	vs_out.position = gl_Position.xyz;
 	vs_out.FragmentShader_Normal = mat3(transpose(inverse(instanceModel))) * aNormal;  
     vs_out.FragPos = vec3(instanceModel * vec4(aPos, 1));
+    
+    vs_out.DirLight_FragPosLightSpace = dirLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+    vs_out.DirLight_FragPosLightSpace = spotLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+
 	vs_out.texCoord = aTexPos;
 }
 

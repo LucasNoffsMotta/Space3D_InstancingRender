@@ -3,6 +3,7 @@
 #include "../OpenGL/VAO.h"
 #include "stb_image.h"
 #include "../Helper/ContentManager.h"
+#include "../Helper/UniformConstants.h"
 
 
 
@@ -69,7 +70,7 @@ void Renderer::InitEnviromentMapTexture()
 
 void Renderer::RenderFramebuffer(Shader& shader)
 {
-    shadowMapTexture->BindTexture();
+    dir_shadowMapTexture->BindTexture();
     //frameBufferTexture->BindTexture();
     shader.Activate();
     shader.SetUniformInt("postProcessEffect", ContentManager::GlobalPostProcessMode);
@@ -99,17 +100,17 @@ Renderer::Renderer()
 void Renderer::ScreenShot(const char* filePath, GLFWwindow* window)
 {
     GLsizei nrChannels = 3;
-    GLsizei stride = nrChannels * ContentManager::SHADOWMAP_RESOLUTION;
+    GLsizei stride = nrChannels * ContentManager::FRAMEBUFFER_SCREEN_SIZE_X;
     stride += (stride % 4) ? (4 - stride % 4) : 0;
 
-    GLsizei bufferSize = stride * ContentManager::SHADOWMAP_RESOLUTION;
+    GLsizei bufferSize = stride * ContentManager::FRAMEBUFFER_SCREEN_SIZE_X;
     std::vector<char> buffer(bufferSize);
 
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadBuffer(GL_BACK);
-    glReadPixels(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
-    //stbi_flip_vertically_on_write(true);
-    stbi_write_png(filePath, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION, nrChannels, buffer.data(), stride);
+    glReadPixels(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
+    stbi_flip_vertically_on_write(true);
+    stbi_write_png(filePath, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, nrChannels, buffer.data(), stride);
 }
 
 void Renderer::RenderDisplayModel(Shader* shader)
@@ -182,24 +183,39 @@ void Renderer::InitEnviromentRenderbuffer()
 
 void Renderer::InitDepthMapFbo()
 {
-    glGenFramebuffers(1, &depthMapFbo);
+    glGenFramebuffers(1, &DirLight_DepthMapFbo);    
+    glGenFramebuffers(1, &SpotLight_DepthMapFbo);
 }
 
-void Renderer::BindDepthMapFramebuffer()
+void Renderer::BindDepthMapFramebuffer(eTextureType mapType)
 {
-    glBindFramebuffer(GL_FRAMEBUFFER, depthMapFbo);
+    if (mapType == eTextureType::DirLight_ShadowMap)     glBindFramebuffer(GL_FRAMEBUFFER, DirLight_DepthMapFbo);
+    if (mapType == eTextureType::SpotLight_ShadowMap)    glBindFramebuffer(GL_FRAMEBUFFER, SpotLight_DepthMapFbo);
 }
 
 void Renderer::InitDepthMapTexture()
 {
-    shadowMapTexture = new Texture();
-    shadowMapTexture->GenerateDepthMapTexture(ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
-    shadowMapTexture->SetTextureType(eTextureType::ShadowMap);
+    //Improve that later!
+    dir_shadowMapTexture = new Texture();
+    dir_shadowMapTexture->GenerateDepthMapTexture(ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
+    dir_shadowMapTexture->SetTextureType(eTextureType::DirLight_ShadowMap);
+
+    spot_shadowMapTexture = new Texture();
+    spot_shadowMapTexture->GenerateDepthMapTexture(ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
+    spot_shadowMapTexture->SetTextureType(eTextureType::SpotLight_ShadowMap);
 }
 
-void Renderer::AttatchDepthMapToFramebuffer()
+void Renderer::AttatchDepthMapToFramebuffer(eTextureType mapType)
+{ 
+    if (mapType == eTextureType::DirLight_ShadowMap)     dir_shadowMapTexture->AttatchDepthMapToFramebuffer();
+    if (mapType == eTextureType::SpotLight_ShadowMap)    spot_shadowMapTexture->AttatchDepthMapToFramebuffer();
+}
+
+Texture* Renderer::GetShadowMapTexture(eTextureType type)
 {
-    shadowMapTexture->AttatchDepthMapToFramebuffer();
+    if (type == eTextureType::DirLight_ShadowMap) return dir_shadowMapTexture;
+    if (type == eTextureType::SpotLight_ShadowMap) return spot_shadowMapTexture;
+    return nullptr;
 }
 
 void Renderer::RenderAllEntities(Shader* shader)
@@ -210,7 +226,7 @@ void Renderer::RenderAllEntities(Shader* shader)
         modelMatrix = glm::translate(modelMatrix, i->second->GetWorldPosition());
         modelMatrix = i->second->RotateMatrix(modelMatrix);
         modelMatrix = glm::scale(modelMatrix, i->second->GetScale() * glm::vec3(1));
-        shader->SetUniformMatrix4fv("model", modelMatrix);
+        shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::MODEL, modelMatrix);
 
         if (i->second->GetHierarchyLevel() != eHierarchyLevel::SKY_BOX)
         {

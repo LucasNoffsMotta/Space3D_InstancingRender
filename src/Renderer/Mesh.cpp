@@ -100,10 +100,17 @@ void Mesh::Draw(Shader& shader, bool useInstanced, int instancedAmmount)
 			number = std::to_string(specularNr++);
 		}
 
-		else if (material.textures[i].type == eTextureType::ShadowMap)
+		else if (material.textures[i].type == eTextureType::DirLight_ShadowMap)
 		{
-			shader.SetUniformInt("material.texture_shadowmap", i);
+			shader.SetUniformInt("material.texture_dir_shadowmap", i);
 		}
+
+
+		else if (material.textures[i].type == eTextureType::SpotLight_ShadowMap)
+		{
+			shader.SetUniformInt("material.texture_spot_shadowmap", i);
+		}
+
 
 		else if (material.textures[i].type == eTextureType::Diffuse_CubeMap)
 		{

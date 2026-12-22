@@ -84,13 +84,16 @@ void SceneManager::LoadModelsAndSetPositions()
     Texture specularFloor = grassFloor;
     specularFloor.SetTextureType(eTextureType::Specular);
     floor->PushNewTexture(specularFloor);
-    floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+    floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::DirLight_ShadowMap));
+    floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::SpotLight_ShadowMap));
 
 
     /*
     *  END OF TEXTURED FLOOR!
     */
-    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::DirLight_ShadowMap));
+    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::SpotLight_ShadowMap));
+
     Model* transparentWindow = new Model();
     Model* frameBufferTestModel = new Model();
     Model* skyBoxCube = new Model();
@@ -136,7 +139,7 @@ void SceneManager::LoadModelsAndSetPositions()
 
     grassModel->SetUseInstanced(100000, 0.5);
     tree->SetUseInstanced(1000, 4);
-    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+//    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
     /*
     *  ENTITIES
@@ -208,7 +211,7 @@ void SceneManager::LoadGlobalLigths()
 
     //SPOT
     glm::vec3 spotPos = glm::vec3(9.f, 6.f, 1.f);
-    glm::vec3 direction = glm::vec3(0, -1, 1);
+    glm::vec3 direction = glm::vec3(0.f, -0.5, -2.f);
     glm::vec3 spotColor = glm::vec3(1.f, 1.f, 0.1f);
 
     for (int i = 0; i < ContentManager::MAX_SPOT_LIGHTS; i++)
@@ -315,11 +318,21 @@ void SceneManager::InitFramebuffer()
     ContentManager::GlobalRenderer->InitFramebufferTexture();
 
     //Shadowmap FBO
-    ContentManager::GlobalRenderer->InitDepthMapFbo();
-    ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
     ContentManager::GlobalRenderer->InitDepthMapTexture();
-    ContentManager::GlobalRenderer->AttatchDepthMapToFramebuffer();
+
+    ContentManager::GlobalRenderer->InitDepthMapFbo();
+
+    //Dir Light Shadowmap FBO
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::DirLight_ShadowMap);
+    ContentManager::GlobalRenderer->AttatchDepthMapToFramebuffer(eTextureType::DirLight_ShadowMap);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+    //Spot Light Shadowmap FBO
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::SpotLight_ShadowMap);
+    ContentManager::GlobalRenderer->AttatchDepthMapToFramebuffer(eTextureType::SpotLight_ShadowMap);
+    ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+
 
     //Enviroment Map FBO
     //ContentManager::GlobalRenderer->InitEnviromentFramebuffer();
@@ -407,7 +420,7 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
                 break;
 
             default:
-                "print";
+                "print"; 
                 break;
             }
             ContentManager::GlobalRenderer->ScreenShot(("D:/Projetos/c++/OpenGL/VoidEngine/src/" + filename + ".png").c_str(), ContentManager::mainWindow);
@@ -421,16 +434,32 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
 void SceneManager::DrawShadowMap()
 {
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
-    ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
-    glClear(GL_DEPTH_BUFFER_BIT);
-
     glCullFace(GL_FRONT); //Prevent Peter Pan effect on shadows
+
     Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
     shader->Activate();
-    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
+
+    /*
+    *  DIR LIGHT
+    */
+
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::DirLight_ShadowMap);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
-    glCullFace(GL_BACK);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+    /*
+    *  SPOT LIGHT
+    */
+
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::SpotLight_ShadowMap);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
+    ContentManager::GlobalRenderer->RenderAllEntities(shader);
+    ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+    glCullFace(GL_BACK);
     glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
     glClear(GL_DEPTH_BUFFER_BIT);
 }

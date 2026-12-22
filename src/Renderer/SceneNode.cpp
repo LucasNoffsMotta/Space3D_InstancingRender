@@ -31,36 +31,52 @@ void SceneNode::SetRenderModeOnMainShader(eRenderMode mode, Shader* mainShader)
 {
 	if (mode == eRenderMode::FullRender)
 	{
-		mainShader->SetUniformInt("rm.Full_LightsAndReflection", 1);
-		mainShader->SetUniformInt("rm.DebugMode", 0);
-		mainShader->SetUniformInt("rm.DepthTestMode", 0);
-		mainShader->SetUniformInt("rm.LightsOff", 0);
+		renderModeUniforms.fullRender = true;
+		renderModeUniforms.debugMode = false;
+		renderModeUniforms.depthTest = false;
+		renderModeUniforms.lightsOff = false;
+
+		SetRenderModeUniform(mainShader, renderModeUniforms);
 		SetUpNodeLightsUniforms(mainShader);
 	}
 
 	else if (mode == eRenderMode::DebugMode)
 	{
-		mainShader->SetUniformInt("rm.Full_LightsAndReflection", 0);
-		mainShader->SetUniformInt("rm.DebugMode", 1);
-		mainShader->SetUniformInt("rm.DepthTestMode", 0);
-		mainShader->SetUniformInt("rm.LightsOff", 0);
+		renderModeUniforms.fullRender = false;
+		renderModeUniforms.debugMode = true;
+		renderModeUniforms.depthTest = false;
+		renderModeUniforms.lightsOff = false;
+
+		SetRenderModeUniform(mainShader, renderModeUniforms);
 	}
 
 	else if (mode == eRenderMode::DepthTestMode)
 	{
-		mainShader->SetUniformInt("rm.Full_LightsAndReflection", 0);
-		mainShader->SetUniformInt("rm.DebugMode", 0);
-		mainShader->SetUniformInt("rm.DepthTestMode", 1);
-		mainShader->SetUniformInt("rm.LightsOff", 0);
+		renderModeUniforms.fullRender = false;
+		renderModeUniforms.debugMode = false;
+		renderModeUniforms.depthTest = true;
+		renderModeUniforms.lightsOff = false;
+
+		SetRenderModeUniform(mainShader, renderModeUniforms);
 	}
 
 	else if (mode == eRenderMode::NoLights)
 	{
-		mainShader->SetUniformInt("rm.Full_LightsAndReflection", 0);
-		mainShader->SetUniformInt("rm.DebugMode", 0);
-		mainShader->SetUniformInt("rm.DepthTestMode", 0);
-		mainShader->SetUniformInt("rm.LightsOff", 1);
+		renderModeUniforms.fullRender = false;
+		renderModeUniforms.debugMode = false;
+		renderModeUniforms.depthTest = false;
+		renderModeUniforms.lightsOff = true;
+
+		SetRenderModeUniform(mainShader, renderModeUniforms);
 	}
+}
+
+void SceneNode::SetRenderModeUniform(Shader* shader, RenderModeUniforms uniforms)
+{
+	shader->SetUniformInt(VoidEngine::Helper::UniformConstants::RENDER_MODE_FULL_LIGHTS_REFLECTION, uniforms.fullRender);
+	shader->SetUniformInt(VoidEngine::Helper::UniformConstants::RENDER_MODE_DEBUG, uniforms.debugMode);
+	shader->SetUniformInt(VoidEngine::Helper::UniformConstants::RENDER_MODE_DEPTH_TEST, uniforms.depthTest);
+	shader->SetUniformInt(VoidEngine::Helper::UniformConstants::RENDER_MODE_LIGHTS_OFF, uniforms.lightsOff);
 }
 
 
@@ -163,11 +179,12 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	modelMatrix = glm::translate(modelMatrix, entity->GetWorldPosition());
 	modelMatrix = entity->RotateMatrix(modelMatrix);
 	modelMatrix = glm::scale(modelMatrix, entity->GetScale() * scale);
-	shader->SetUniformMatrix4fv("model", modelMatrix);
-	shader->SetUniform3fv("viewPos", Camera->CameraPos);
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::MODEL, modelMatrix);
+	shader->SetUniform3fv(VoidEngine::Helper::UniformConstants::VIEW_POS, Camera->CameraPos);
 
 	//Set light view matrix for shadow render:
-	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::DIR_LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::SPOT_LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
 
 	entity->Draw(shader);
 
@@ -175,7 +192,7 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	{
 		Shader* normalGeometryShader = ContentManager::Shaders[RenderNormals_GeometryShader];
 		normalGeometryShader->Activate();
-		normalGeometryShader->SetUniformMatrix4fv("model", modelMatrix);
+		normalGeometryShader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::MODEL, modelMatrix);
 		entity->Draw(normalGeometryShader);
 	}
 }

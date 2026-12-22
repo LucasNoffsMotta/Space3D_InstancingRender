@@ -26,10 +26,13 @@ out VS_OUT
      vec4 GeometryShader_normal;
      vec2 texCoord;
      mat4 View;
-     vec4 FragPosLightSpace;
+     vec4 DirLight_FragPosLightSpace;
+     vec4 SpotLight_FragPosLightSpace;
 } vs_out;
 
-uniform mat4 lightSpaceMatrix;
+uniform mat4 dirLightSpaceMatrix;
+uniform mat4 spotLightSpaceMatrix;
+
 uniform mat4 model;
 
 void main()
@@ -40,7 +43,9 @@ void main()
     vs_out.View = view;
     mat4 normalMatrix = mat4(mat3(transpose(inverse(model))));
     vs_out.GeometryShader_normal = normalize(projection * view * normalMatrix * vec4(aNormal,0.f));
-    vs_out.FragPosLightSpace = lightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+
+    vs_out.DirLight_FragPosLightSpace = dirLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+    vs_out.SpotLight_FragPosLightSpace = spotLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
 
     gl_Position = projection * view * model * vec4(aPos , 1.0);
     vs_out.position = gl_Position.xyz;
