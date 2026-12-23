@@ -222,11 +222,14 @@ void Renderer::RenderAllEntities(Shader* shader)
 {
     for (auto i = ContentManager::EntitiesByID.begin(); i != ContentManager::EntitiesByID.end(); i++)
     {
+        bool useInstanced = i->second->GetModel()->useInstanced;
         glm::mat4 modelMatrix = glm::mat4(1);
         modelMatrix = glm::translate(modelMatrix, i->second->GetWorldPosition());
         modelMatrix = i->second->RotateMatrix(modelMatrix);
         modelMatrix = glm::scale(modelMatrix, i->second->GetScale() * glm::vec3(1));
-        shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::MODEL, modelMatrix);
+        shader->SetUniformInt(VoidEngine::Helper::UniformConstants::SHADOWMAP_USE_INSTANCED, useInstanced);
+
+        if (!useInstanced)  shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::MODEL, modelMatrix);
 
         if (i->second->GetHierarchyLevel() != eHierarchyLevel::SKY_BOX)
         {

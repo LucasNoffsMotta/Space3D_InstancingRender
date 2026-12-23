@@ -53,10 +53,10 @@ void SceneManager::LoadShaderSingletons()
         "src/Shader/3DFragment_Texture.glsl",
         eRenderMode::ModelDisplay);
 
-    RootShaderMap[eRenderMode::ShadowMap_Debug] = ContentManager::LoadShader(
+    RootShaderMap[eRenderMode::ShadowMap] = ContentManager::LoadShader(
         "src/Shader/ShadowMapVertex.glsl",
         "src/Shader/ShadowMapFragment.glsl",
-        eRenderMode::ShadowMap_Debug);
+        eRenderMode::ShadowMap);
 }
 
 void SceneManager::LoadModelsAndSetPositions()
@@ -139,6 +139,8 @@ void SceneManager::LoadModelsAndSetPositions()
 
     grassModel->SetUseInstanced(100000, 0.5);
     tree->SetUseInstanced(1000, 4);
+    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::DirLight_ShadowMap));
+    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::SpotLight_ShadowMap));
 //    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
     /*
@@ -149,7 +151,7 @@ void SceneManager::LoadModelsAndSetPositions()
     ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(9.f, 3.f, 1.f), glm::vec3(1.f), 0.f, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
-   // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+     ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
   //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
@@ -436,7 +438,7 @@ void SceneManager::DrawShadowMap()
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
     glCullFace(GL_FRONT); //Prevent Peter Pan effect on shadows
 
-    Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
+    Shader* shader = RootShaderMap[eRenderMode::ShadowMap];
     shader->Activate();
 
     /*
