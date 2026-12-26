@@ -38,6 +38,7 @@ public:
 	static void CreateEntitiesSelectionOptions();
 	static void CreateMeshReflectiveSliderOptions(Entity* entity);
 	static void CreateRotateEntityOptions(Entity* entity);
+	static void ShowEntityNormals(Entity* entity);
 
 	//Camera
 	static void CreateCameraOptions();

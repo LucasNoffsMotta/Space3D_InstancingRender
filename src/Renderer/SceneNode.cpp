@@ -184,7 +184,7 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 
 	//Set light view matrix for shadow render:
 	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::DIR_LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
-	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::SPOT_LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::SPOT_LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->CalculateAndGetLightSpaceMatrix());
 
 	entity->Draw(shader);
 
@@ -334,7 +334,7 @@ void SceneNode::SetViewMatrix(eCameraMode mode)
 {
 	switch (mode)	
 	{
-	case Free:
+	case eCameraMode::Free:
 		SetViewMatrixOnFirstPersonCamera();
 		break;
 	case TopDown:

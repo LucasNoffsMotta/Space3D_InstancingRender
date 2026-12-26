@@ -27,7 +27,8 @@ void Model::SetUseInstanced(int amount, float offSet)
 void Model::loadModel(std::string path)
 {
     Assimp::Importer import;
-    const aiScene* scene = import.ReadFile(path, aiProcess_Triangulate | aiProcess_SortByPType | aiProcess_FlipUVs);
+   const aiScene* scene = import.ReadFile(path, aiProcess_Triangulate | aiProcess_SortByPType | aiProcess_FlipUVs);
+
 
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
     {
@@ -64,6 +65,36 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
     glm::vec4 meshColor = glm::vec4(0);
     float shininess;
     float ior = 0.f;
+    int primitive;
+
+    std::string primitiveType = "Not found";
+
+    if ((mesh->mPrimitiveTypes & aiPrimitiveType_TRIANGLE))
+    {
+        primitive = GL_TRIANGLES;
+    }
+
+    else if ((mesh->mPrimitiveTypes & aiPrimitiveType_POINT))
+    {
+        primitive =  GL_POINTS;
+    }
+
+    else if ((mesh->mPrimitiveTypes & aiPrimitiveType_LINE))
+    {
+        primitive = GL_LINES;
+    }
+
+    else if ((mesh->mPrimitiveTypes & aiPrimitiveType_POLYGON))
+    {
+        std::cout<<"Skipped aiPrimitiveType_POLYGON";
+        return Mesh();
+    }
+
+    //if (!(mesh->mPrimitiveTypes & aiPrimitiveType_TRIANGLE))
+    //{
+    //    std::cout << "Skipping non-triangle mesh" << std::endl;
+    //    return Mesh();
+    //}
 
     for (unsigned int i = 0; i < mesh->mNumVertices; i++)
     {
@@ -139,7 +170,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
     }
 
     return Mesh
-    (vertices, indices, textures, meshColor, shininess, ior);
+    (vertices, indices, textures, meshColor, shininess, ior, primitive);
 }
 
 void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
@@ -159,7 +190,7 @@ void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
     1, 2, 3   
     };
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior);
+    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
     meshes.push_back(mesh);
 }
 
@@ -179,7 +210,7 @@ void Model::Load2DQuadTextureMesh(Texture& texture, float shinines, float uvFact
     1, 2, 3
     };
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior);
+    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
     meshes.push_back(mesh);
 }
 
@@ -220,7 +251,7 @@ void Model::Load3DCubeMap(Texture& texture)
     glm::vec4 color = glm::vec4(0);
     float s = 1.f;
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1);
+    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1, GL_TRIANGLES);
 
     meshes.push_back(mesh);
 }
@@ -386,7 +417,7 @@ void Model::Load3DCube(const char* texturePath)
     glm::vec4 color = glm::vec4(0);
     float s = 1.f;
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1);
+    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1, GL_TRIANGLES);
 
     meshes.push_back(mesh);
 }

@@ -302,10 +302,15 @@ void EditorUI::CreateEntitiesSelectionOptions()
 {
     for (int i = 0; i < ContentManager::GLOBAL_ENTITY_ID_COUNTER; i++)
     {
+        Entity* entity = ContentManager::GetEntityByID(i);
+
+        if (!entity) continue;
+
         std::string label = ("Entity " + std::to_string(i) + "Set Is Active " + std::to_string(i));
-        ImGui::Checkbox(label.c_str(), &ContentManager::GetEntityByID(i)->GetModelIsActive());
-        CreateMeshReflectiveSliderOptions(ContentManager::GetEntityByID(i));
-        CreateRotateEntityOptions(ContentManager::GetEntityByID(i));
+        ImGui::Checkbox(label.c_str(), &entity->GetModelIsActive());
+        CreateMeshReflectiveSliderOptions(entity);
+        CreateRotateEntityOptions(entity);
+        ShowEntityNormals(entity);
     }
 }
 
@@ -322,6 +327,13 @@ void EditorUI::CreateRotateEntityOptions(Entity* entity)
 {
     ImGui::Text(std::string("Rotate Roll angle").c_str());
     ImGui::SliderFloat(std::to_string(entity->GetID()).c_str(), &entity->GetModel()->GetRoll(), 0.f, 360.f);
+}
+
+void EditorUI::ShowEntityNormals(Entity* entity)
+{
+    std::string mesh = ("Active Normal Display ##" + std::to_string(entity->GetID()));
+    ImGui::Text(std::string("Display Normals ##").c_str());
+    ImGui::Checkbox(mesh.c_str(), &entity->GetDisplayNormals());
 }
 
 void EditorUI::CreateCameraOptions()

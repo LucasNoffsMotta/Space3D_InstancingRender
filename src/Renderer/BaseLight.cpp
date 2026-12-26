@@ -119,11 +119,16 @@ void BaseLight::SetFrustrumProjection()
 {
 }
 
-glm::mat4& BaseLight::GetLightSpaceMatrix()
+glm::mat4& BaseLight::CalculateAndGetLightSpaceMatrix()
 {
 	LightSpaceMatrix = glm::mat4(1.f);
 	LightSpaceMatrix = FrustrumProjection * GetView();
 	return LightSpaceMatrix;
+}
+
+glm::mat4& BaseLight::GetLightSpaceMatrix()
+{
+	return this->LightSpaceMatrix;
 }
 
 void BaseLight::SetLightSpaceMatrix(glm::mat4 spaceMatrix)

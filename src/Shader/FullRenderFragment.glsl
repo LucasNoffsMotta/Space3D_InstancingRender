@@ -103,7 +103,7 @@ float LinearizeDepth(float depth)
 
 float DirShadowCalculation(vec4 fragPosLightSpace, vec3 lightDir)
 {
-    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+    vec3 projCoords = fragPosLightSpace.xyz;
 	projCoords = projCoords * 0.5 + 0.5; 
 	float closestDepth = texture(material.texture_dir_shadowmap, projCoords.xy).r;  
 	float currentDepth = projCoords.z;  

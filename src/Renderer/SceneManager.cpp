@@ -72,6 +72,7 @@ void SceneManager::LoadModelsAndSetPositions()
     Model* pumpkin = ContentManager::LoadModel("/Pumpkin/HalloweenPumpkin.obj", "pumpkin");
     Model* spiderMan = ContentManager::LoadModel("/spiderman/Spiderman.obj", "spider");
     Model* tree = ContentManager::LoadModel("/LowPolyTree/LowPolyTree.obj", "tree");
+    Model* church = ContentManager::LoadModel("/Church/MedievalChurchInterior.obj", "church");
 
     /*
     *  TEXTURED FLOOR:
@@ -93,6 +94,9 @@ void SceneManager::LoadModelsAndSetPositions()
     */
     carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::DirLight_ShadowMap));
     carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::SpotLight_ShadowMap));
+
+    church->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::DirLight_ShadowMap));
+    church->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture(eTextureType::SpotLight_ShadowMap));
 
     Model* transparentWindow = new Model();
     Model* frameBufferTestModel = new Model();
@@ -148,10 +152,11 @@ void SceneManager::LoadModelsAndSetPositions()
     */
 
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(9.f, 3.f, 1.f), glm::vec3(1.f), 0.f, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube,  glm::vec3(0, 7, 0) , glm::vec3(1.f), 0.f, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
-     ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+  //  ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, church, glm::vec3(5.f, 0.f, 1.f), glm::vec3(0.25f), 0.f, false, false);
+    // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
   //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
@@ -196,7 +201,7 @@ void SceneManager::LoadGlobalLigths()
     glm::vec3 ambient = glm::vec3(0.1f);
     glm::vec3 diff = glm::vec3(0.1f);
     glm::vec3 spec = glm::vec3(0.0f);
-    glm::vec3 pos = glm::vec3(7.f, 8.f, 1.f);
+    glm::vec3 pos = glm::vec3(5.f, 10.f, 1.f);
 
 
     for (int i = 0; i < 1; i++)
@@ -447,7 +452,15 @@ void SceneManager::DrawShadowMap()
 
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::DirLight_ShadowMap);
     glClear(GL_DEPTH_BUFFER_BIT);
-    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
+
+
+    Camera* cam = ContentManager::Cameras[eCameraMode::Free];
+    std::vector<glm::vec4> cameraFrustrumCorners = ShadowMapManager::GetCameraFrustrumCornersWorldSpace(cam->GetProjection(), cam->CalculateView());
+    glm::mat4 lightView = ShadowMapManager::GetLightViewBasedOnFrustrumCenter(cameraFrustrumCorners, ContentManager::DirectionalLights["0"]->GetDirection());
+    glm::mat4 dirLightSpaceMatrix = ShadowMapManager::GetDirLightSpaceMatrix(lightView, cameraFrustrumCorners);
+
+    ContentManager::DirectionalLights["0"]->SetLightSpaceMatrix(dirLightSpaceMatrix);
+    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, dirLightSpaceMatrix);
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 
@@ -457,7 +470,7 @@ void SceneManager::DrawShadowMap()
 
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::SpotLight_ShadowMap);
     glClear(GL_DEPTH_BUFFER_BIT);
-    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->GetLightSpaceMatrix());
+    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->CalculateAndGetLightSpaceMatrix());
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 

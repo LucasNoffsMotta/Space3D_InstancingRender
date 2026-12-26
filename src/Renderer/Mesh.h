@@ -24,12 +24,15 @@ private:
     VBO vbo;
     void setupMesh(int layouts=3);
     unsigned int VAO, VBO, EBO;
+    int primitive = GL_TRIANGLES;
+
 public:
     int GetVAO();
     std::vector<Vertex>       vertices;
     std::vector<unsigned int> indices;
     Material material;
     Material& GetMaterial();
-    Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int layouts = 3);
+    Mesh();
+    Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int primitive, int layouts = 3);
     void Draw(Shader& shader, bool useInstanced, int instancedAmmount = 1);
 };

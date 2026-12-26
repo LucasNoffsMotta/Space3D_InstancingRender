@@ -64,6 +64,7 @@ public:
     */
 
     virtual void SetFrustrumProjection();
+    glm::mat4& CalculateAndGetLightSpaceMatrix();
     glm::mat4& GetLightSpaceMatrix();
     void SetLightSpaceMatrix(glm::mat4 spaceMatrix);
     glm::mat4& GetFrustrumProjection();

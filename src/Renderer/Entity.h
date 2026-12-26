@@ -30,6 +30,7 @@ private:
 	glm::vec3 RollAxis = glm::vec3(1, 0, 0);
 
 
+
 	int Index;
 
 
@@ -46,7 +47,7 @@ private:
 	bool outline = false;
 
 public:
-
+	
 
 	Camera* GetAttachedCamera() { return this->attachedCamera; };
 	void SetIsTranslucid(bool isTranslucid);
@@ -61,7 +62,7 @@ public:
 	Model* GetModel();
 	eHierarchyLevel GetHierarchyLevel() { return HIERARCHY_LEVEL; };
 	glm::mat4 RotateMatrix(glm::mat4& modelMatrix);
-	bool GetDisplayNormals() { return displayNormals; };
+	bool& GetDisplayNormals() { return displayNormals; };
 	bool& GetModelIsActive();
 	void SetModelIsActive(bool isActive);
 	void Rotate(float angle);

@@ -19,9 +19,10 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\GraphicsProgramming\glad.c" />
+    <ClCompile Include="..\GraphicsProgramming\glad.c" />
     <ClCompile Include="src\Editor\EditorUI.cpp" />
     <ClCompile Include="src\Helper\ContentManager.cpp" />
+    <ClCompile Include="src\Helper\DataHelper.cpp" />
     <ClCompile Include="src\Helper\InputManager.cpp" />
     <ClCompile Include="src\Helper\TimeHelper.cpp" />
     <ClCompile Include="src\ImGui\imgui.cpp" />
@@ -48,6 +49,7 @@
     <ClCompile Include="src\Renderer\SceneManager.cpp" />
     <ClCompile Include="src\Renderer\SceneNode.cpp" />
     <ClCompile Include="src\Renderer\Shader.cpp" />
+    <ClCompile Include="src\Renderer\ShadowMapManager.cpp" />
     <ClCompile Include="src\Renderer\SpotLight.cpp" />
     <ClCompile Include="src\Renderer\stb_image.cpp" />
     <ClCompile Include="src\Renderer\stb_image_write.cpp" />
@@ -57,6 +59,7 @@
   <ItemGroup>
     <ClInclude Include="src\Editor\EditorUI.h" />
     <ClInclude Include="src\Helper\ContentManager.h" />
+    <ClInclude Include="src\Helper\DataHelper.h" />
     <ClInclude Include="src\Helper\eCameraMode.h" />
     <ClInclude Include="src\Helper\eInput.h" />
     <ClInclude Include="src\Helper\ePostProcessEffect.h" />
@@ -64,6 +67,7 @@
     <ClInclude Include="src\Helper\eTextureType.h" />
     <ClInclude Include="src\Helper\InputManager.h" />
     <ClInclude Include="src\Helper\TimeHelper.h" />
+    <ClInclude Include="src\Helper\UniformConstants.h" />
     <ClInclude Include="src\ImGui\imconfig.h" />
     <ClInclude Include="src\ImGui\imgui.h" />
     <ClInclude Include="src\ImGui\imgui_impl_glfw.h" />
@@ -91,6 +95,7 @@
     <ClInclude Include="src\Renderer\SceneManager.h" />
     <ClInclude Include="src\Renderer\SceneNode.h" />
     <ClInclude Include="src\Renderer\Shader.h" />
+    <ClInclude Include="src\Renderer\ShadowMapManager.h" />
     <ClInclude Include="src\Renderer\SpotLight.h" />
     <ClInclude Include="src\Renderer\stb_image.h" />
     <ClInclude Include="src\Renderer\stb_image_write.h" />
@@ -109,6 +114,8 @@
     <None Include="src\Shader\OutLineColor.glsl" />
     <None Include="src\Shader\NoLightsNoTexture_Frag.glsl" />
     <None Include="src\Shader\RenderNormals_Frag.glsl" />
+    <None Include="src\Shader\ShadowMapFragment.glsl" />
+    <None Include="src\Shader\ShadowMapVertex.glsl" />
     <None Include="src\Shader\SkyBoxFragment.glsl" />
     <None Include="src\Shader\SkyBoxVertex.glsl" />
   </ItemGroup>

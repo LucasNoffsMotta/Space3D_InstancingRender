@@ -156,6 +156,12 @@
     <ClCompile Include="src\Editor\EditorUI.cpp">
       <Filter>Source Files\EditorUI</Filter>
     </ClCompile>
+    <ClCompile Include="src\Renderer\ShadowMapManager.cpp">
+      <Filter>Source Files\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Helper\DataHelper.cpp">
+      <Filter>Source Files\Renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Helper\ContentManager.h">
@@ -278,6 +284,15 @@
     <ClInclude Include="src\Editor\EditorUI.h">
       <Filter>Header Files\Editor</Filter>
     </ClInclude>
+    <ClInclude Include="src\Renderer\ShadowMapManager.h">
+      <Filter>Header Files\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Helper\UniformConstants.h">
+      <Filter>Header Files\Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Helper\DataHelper.h">
+      <Filter>Header Files\Helper</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="src\Shader\2DVertex.vert">
@@ -320,6 +335,12 @@
       <Filter>Resource Files\Shaders</Filter>
     </None>
     <None Include="src\Shader\3DVertex_DisplayRotatingModel.glsl">
+      <Filter>Resource Files\Shaders</Filter>
+    </None>
+    <None Include="src\Shader\ShadowMapFragment.glsl">
+      <Filter>Resource Files\Shaders</Filter>
+    </None>
+    <None Include="src\Shader\ShadowMapVertex.glsl">
       <Filter>Resource Files\Shaders</Filter>
     </None>
   </ItemGroup>

@@ -43,7 +43,7 @@ void main()
     vs_out.FragPos = vec3(instanceModel * vec4(aPos, 1));
     
     vs_out.DirLight_FragPosLightSpace = dirLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
-    vs_out.DirLight_FragPosLightSpace = spotLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+    vs_out.SpotLight_FragPosLightSpace = spotLightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
 
 	vs_out.texCoord = aTexPos;
 }
