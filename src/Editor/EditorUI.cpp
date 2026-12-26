@@ -161,6 +161,18 @@ void EditorUI::ShowMainMenu()
     }
 
 
+
+    /*
+    *   SAVE SCENE
+    */
+
+    if (ImGui::BeginMenu("Save Scene"))
+    {
+        if (ImGui::Button("Save Scene Objects")) DataHelper::SaveScene(ContentManager::EntitiesByID);
+        ImGui::EndMenu();
+    }
+
+
     //if (ImGui::BeginMenu("Colors"))
     //{
     //    IMGUI_DEMO_MARKER("Examples/Menu/Colors");

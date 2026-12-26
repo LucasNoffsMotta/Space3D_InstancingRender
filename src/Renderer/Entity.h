@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
 #include "../Helper/InputManager.h"
+#include <rapidjson/writer.h>
 #include "Model.h"
 
 enum eHierarchyLevel : int
@@ -75,5 +76,5 @@ public:
 	int GetID();
 	void SetID(int lastID);
 	void Draw(Shader* shader);
-
 };
+

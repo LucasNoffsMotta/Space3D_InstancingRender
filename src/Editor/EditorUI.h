@@ -5,6 +5,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include "../Renderer/Entity.h"
+#include "../Helper/DataHelper.h"
 #include "../Helper/TimeHelper.h"
 
 

@@ -89,7 +89,7 @@ Entity* ContentManager::CreateEntity(eHierarchyLevel level, Model* model, glm::v
     Entity* e = new Entity(model, level);
     e->SetWorldPosition(pos);
 
-    if (!DataHelper::ParseJsonDocumentDataToEntity(std::string("D:/Projetos/c++/OpenGL/VoidEngine/res/saved/saved.json").c_str(), e))
+    if (!DataHelper::ParseJsonDocumentDataToEntity(std::string("D:/Projetos/c++/OpenGL/VoidEngine/res/saved/scene.json").c_str(), ContentManager::EntitiesByID))
     {
         e->SetWorldPosition(pos);
     }
