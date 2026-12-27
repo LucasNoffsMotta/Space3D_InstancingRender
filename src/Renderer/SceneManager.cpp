@@ -207,13 +207,13 @@ void SceneManager::LoadGlobalLigths()
     for (int i = 0; i < 1; i++)
     {
         ContentManager::AddDirectionalLight(i);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetDirection(directionalDir);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetSpecular(spec);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetDiffuse(diff);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetAmbient(ambient);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetCastShadows(true);
-        ContentManager::DirectionalLights[std::to_string(i)]->SetPosition(pos);
-        GlobalLights.push_back(ContentManager::DirectionalLights[std::to_string(i)].get());
+        ContentManager::DirectionalLights[i]->SetDirection(directionalDir);
+        ContentManager::DirectionalLights[i]->SetSpecular(spec);
+        ContentManager::DirectionalLights[i]->SetDiffuse(diff);
+        ContentManager::DirectionalLights[i]->SetAmbient(ambient);
+        ContentManager::DirectionalLights[i]->SetCastShadows(true);
+        ContentManager::DirectionalLights[i]->SetPosition(pos);
+        GlobalLights.push_back(ContentManager::DirectionalLights[i].get());
     }
 
     //SPOT
@@ -224,10 +224,10 @@ void SceneManager::LoadGlobalLigths()
     for (int i = 0; i < ContentManager::MAX_SPOT_LIGHTS; i++)
     {
         ContentManager::AddSpotLight(i);
-        ContentManager::SpotLights[std::to_string(i)]->SetColor(spotColor);
-        ContentManager::SpotLights[std::to_string(i)]->SetPosition(spotPos);
-        ContentManager::SpotLights[std::to_string(i)]->SetDirection(direction);
-        GlobalLights.push_back(ContentManager::SpotLights[std::to_string(i)].get());
+        ContentManager::SpotLights[i]->SetColor(spotColor);
+        ContentManager::SpotLights[i]->SetPosition(spotPos);
+        ContentManager::SpotLights[i]->SetDirection(direction);
+        GlobalLights.push_back(ContentManager::SpotLights[i].get());
     }
 }
 
@@ -243,7 +243,7 @@ void SceneManager::InitScene(Window& window)
     InitFramebuffer();
     ContentManager::GlobalRenderer->InitUniformBufferObjects();
     ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras[eCameraMode::Free]->GetProjection());
-    ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights["0"]);
+    ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights[0]);
     LoadModelsAndSetPositions();
     ContentManager::GlobalRenderer->GetAllLoadedModels();
     FillSceneTree(RootNode);
@@ -456,10 +456,10 @@ void SceneManager::DrawShadowMap()
 
     Camera* cam = ContentManager::Cameras[eCameraMode::Free];
     std::vector<glm::vec4> cameraFrustrumCorners = ShadowMapManager::GetCameraFrustrumCornersWorldSpace(cam->GetProjection(), cam->CalculateView());
-    glm::mat4 lightView = ShadowMapManager::GetLightViewBasedOnFrustrumCenter(cameraFrustrumCorners, ContentManager::DirectionalLights["0"]->GetDirection());
+    glm::mat4 lightView = ShadowMapManager::GetLightViewBasedOnFrustrumCenter(cameraFrustrumCorners, ContentManager::DirectionalLights[0]->GetDirection());
     glm::mat4 dirLightSpaceMatrix = ShadowMapManager::GetDirLightSpaceMatrix(lightView, cameraFrustrumCorners);
 
-    ContentManager::DirectionalLights["0"]->SetLightSpaceMatrix(dirLightSpaceMatrix);
+    ContentManager::DirectionalLights[0]->SetLightSpaceMatrix(dirLightSpaceMatrix);
     shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, dirLightSpaceMatrix);
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
@@ -470,7 +470,7 @@ void SceneManager::DrawShadowMap()
 
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer(eTextureType::SpotLight_ShadowMap);
     glClear(GL_DEPTH_BUFFER_BIT);
-    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->CalculateAndGetLightSpaceMatrix());
+    shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::LIGHT_SPACE_MATRIX, ContentManager::SpotLights[0]->CalculateAndGetLightSpaceMatrix());
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 

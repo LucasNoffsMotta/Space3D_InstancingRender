@@ -7,9 +7,9 @@ std::unordered_map<eRenderMode, Shader*>                                    Cont
 std::unordered_map<std::string, glm::vec3>                                  ContentManager::Colors;
 std::unordered_map<eCameraMode, Camera*>                                    ContentManager::Cameras;
 std::unordered_map<std::string, Texture*>                                   ContentManager::Textures;
-std::unordered_map<std::string, PointLight*>                                ContentManager::PointLights;
-std::unordered_map<std::string, std::unique_ptr<SpotLight>>                 ContentManager::SpotLights;
-std::unordered_map<std::string, std::unique_ptr<DirectionalLight>>          ContentManager::DirectionalLights;
+std::unordered_map<int, PointLight*>                                        ContentManager::PointLights;
+std::unordered_map<int, std::unique_ptr<SpotLight>>                         ContentManager::SpotLights;
+std::unordered_map<int, std::unique_ptr<DirectionalLight>>                  ContentManager::DirectionalLights;
 std::unordered_map<std::string, Model*>                                     ContentManager::Models;
 std::unordered_map<std::string, InputManager*>                              ContentManager::Controllers;
 GLFWwindow*                                                                 ContentManager::mainWindow;
@@ -88,12 +88,6 @@ Entity* ContentManager::CreateEntity(eHierarchyLevel level, Model* model, glm::v
 {
     Entity* e = new Entity(model, level);
     e->SetWorldPosition(pos);
-
-    if (!DataHelper::ParseJsonDocumentDataToEntity(std::string("D:/Projetos/c++/OpenGL/VoidEngine/res/saved/scene.json").c_str(), ContentManager::EntitiesByID))
-    {
-        e->SetWorldPosition(pos);
-    }
-
     e->SetScale(scale);
     e->Rotate(rotation);
     e->SetOutline(outline);
@@ -113,18 +107,18 @@ void ContentManager::AddCamera(Camera* cam, eCameraMode mode)
 
 PointLight* ContentManager::AddPointLight(int index)
 {
-    ContentManager::PointLights[std::to_string(index)] = new PointLight(index, eLightType::Point);
-    return  ContentManager::PointLights[std::to_string(index)];
+    ContentManager::PointLights[index] = new PointLight(index, eLightType::Point);
+    return  ContentManager::PointLights[index];
 }
 
 void ContentManager::AddSpotLight(int index)
 {
-    ContentManager::SpotLights[std::to_string(index)] = std::make_unique<SpotLight>(index, eLightType::Spot);
+    ContentManager::SpotLights[index] = std::make_unique<SpotLight>(index, eLightType::Spot);
 }
 
 void ContentManager::AddDirectionalLight(int index)
 {
-    ContentManager::DirectionalLights[std::to_string(index)] = std::make_unique<DirectionalLight>(index, eLightType::Directional);
+    ContentManager::DirectionalLights[index] = std::make_unique<DirectionalLight>(index, eLightType::Directional);
 }
 
 void ContentManager::AddController(std::string name)

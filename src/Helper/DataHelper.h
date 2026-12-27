@@ -9,6 +9,7 @@
 #include <rapidjson/writer.h>
 #include <rapidjson/document.h>
 #include <rapidjson/prettywriter.h>
+#include <rapidjson/error/en.h>
 
 
 
@@ -62,12 +63,17 @@ private:
 	static const string DIR_LIGHT_AMBIENT_G;
 	static const string DIR_LIGHT_AMBIENT_B;
 
+	static const string ENTITIES;
+	static const string POINT_LIGHTS;
+
+	static const string ROOT_FOLDER;
+
 public:
 	static Document GetJsonDocument(string path, bool& success);
 
-	static bool ParseJsonDocumentDataToEntity(string path, std::unordered_map<int, Entity*> entitiesById);
+	static bool LoadScene(string path, std::unordered_map<int, Entity*> entitiesById);
 
-	static bool SaveScene(std::unordered_map<int, Entity*> entitiesById);
+	static bool SaveScene(std::unordered_map<int, Entity*> entitiesById, string fileName);
 
 
 };

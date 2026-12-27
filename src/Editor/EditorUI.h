@@ -29,11 +29,13 @@ public:
 	static void CreateLightDiffuseOptions(std::string id, glm::vec3& rgb);
 	static void CreateLightSpecularOptions(std::string id, glm::vec3& rgb);
 	static void CreateLightAmbientOptions(std::string id, glm::vec3& rgb);
+	static void CreateLightLinearAttenuationOption(std::string id, int index);
+	static void CreateLightQuadraticAttenuationOption(std::string id, int index);
 
 	//DirLight
 	static void CreateLightDirectionOptions(std::string id);
-	static void CreateLightLinearAttenuationOption(std::string id);
-	static void CreateLightQuadraticAttenuationOption(std::string id);
+
+
 
 	//Entities
 	static void CreateEntitiesSelectionOptions();

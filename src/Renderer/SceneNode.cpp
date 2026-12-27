@@ -22,7 +22,7 @@ void SceneNode::SetUpNodeLightsUniforms(Shader* shader)
 	}
 	
 	//Update Dir Light
-	ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights["0"]);
+	ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights[0]);
 
 
 }
@@ -183,8 +183,8 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	shader->SetUniform3fv(VoidEngine::Helper::UniformConstants::VIEW_POS, Camera->CameraPos);
 
 	//Set light view matrix for shadow render:
-	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::DIR_LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
-	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::SPOT_LIGHT_SPACE_MATRIX, ContentManager::SpotLights["0"]->CalculateAndGetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::DIR_LIGHT_SPACE_MATRIX, ContentManager::DirectionalLights[0]->GetLightSpaceMatrix());
+	shader->SetUniformMatrix4fv(VoidEngine::Helper::UniformConstants::SPOT_LIGHT_SPACE_MATRIX, ContentManager::SpotLights[0]->CalculateAndGetLightSpaceMatrix());
 
 	entity->Draw(shader);
 

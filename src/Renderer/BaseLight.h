@@ -37,6 +37,8 @@ public:
     void SetPosition(glm::vec3& pos);
     void SetColor(glm::vec3& color);
     void SetAmbient(glm::vec3& ambient);
+    void SetDiffuse(glm::vec3& diff);
+    void SetSpecular(glm::vec3& spec);
     glm::vec3& GetColor();
     glm::vec3& GetAmbient();
     glm::vec3& GetAmbientColor();

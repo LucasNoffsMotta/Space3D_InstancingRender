@@ -29,9 +29,12 @@ public:
 	static std::unordered_map<std::string, glm::vec3> Colors;
 	static std::unordered_map<eCameraMode, Camera*> Cameras;
 	static std::unordered_map<std::string, Texture*> Textures;
-	static std::unordered_map<std::string, std::unique_ptr<DirectionalLight>> DirectionalLights;
-	static std::unordered_map<std::string, PointLight*> PointLights;
-	static std::unordered_map<std::string, std::unique_ptr<SpotLight>> SpotLights;
+
+	static std::unordered_map<int, std::unique_ptr<DirectionalLight>> DirectionalLights;
+	static std::unordered_map<int, PointLight*> PointLights;
+	static std::unordered_map<int, std::unique_ptr<SpotLight>> SpotLights;
+
+
 	static std::unordered_map<std::string, Model*> Models;
 	static std::unordered_map<eHierarchyLevel, std::vector<Entity*>> Entities;
 	static std::unordered_map<int, Entity*> EntitiesByID;

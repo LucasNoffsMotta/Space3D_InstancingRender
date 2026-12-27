@@ -30,6 +30,16 @@ void BaseLight::SetAmbient(glm::vec3& ambient)
 	this->ambient = ambient;
 }
 
+void BaseLight::SetDiffuse(glm::vec3& diff)
+{
+	this->diffuse = diff;
+}
+
+void BaseLight::SetSpecular(glm::vec3& spec)
+{
+	this->specular = spec;
+}
+
 glm::vec3& BaseLight::GetColor()
 {
 	return this->color;

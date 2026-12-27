@@ -77,13 +77,13 @@ void EditorUI::ShowMainMenu()
             std::string id = std::to_string(i);
             ImGui::Text("Point Light %id", id);
             ImGui::Text("Color %id", id);
-            EditorUI::CreateLightColorOptions(id, ContentManager::PointLights[id]->GetColor());
-            EditorUI::CreateLightDiffuseOptions(id, ContentManager::PointLights[id]->GetDiffuse());
-            EditorUI::CreateLightSpecularOptions(id, ContentManager::PointLights[id]->GetSpecular());
-            EditorUI::CreateLightAmbientOptions(id, ContentManager::PointLights[id]->GetAmbient());
+            EditorUI::CreateLightColorOptions(id, ContentManager::PointLights[i]->GetColor());
+            EditorUI::CreateLightDiffuseOptions(id, ContentManager::PointLights[i]->GetDiffuse());
+            EditorUI::CreateLightSpecularOptions(id, ContentManager::PointLights[i]->GetSpecular());
+            EditorUI::CreateLightAmbientOptions(id, ContentManager::PointLights[i]->GetAmbient());
             ImGui::Text("Attenuation %id", id);
-            EditorUI::CreateLightLinearAttenuationOption(id);
-            EditorUI::CreateLightQuadraticAttenuationOption(id);
+            EditorUI::CreateLightLinearAttenuationOption(id, i);
+            EditorUI::CreateLightQuadraticAttenuationOption(id, i);
             ImGui::Separator();
         }
 
@@ -91,9 +91,9 @@ void EditorUI::ShowMainMenu()
 
         ImGui::Text("Direct Light");
         ImGui::Text("Color");
-        EditorUI::CreateLightDiffuseOptions("DirectLightDiffuse", ContentManager::DirectionalLights["0"]->GetDiffuse());
-        EditorUI::CreateLightSpecularOptions("DirectLightSpecular", ContentManager::DirectionalLights["0"]->GetSpecular());
-        EditorUI::CreateLightAmbientOptions("DirectLightAmbient", ContentManager::DirectionalLights["0"]->GetAmbient());
+        EditorUI::CreateLightDiffuseOptions("DirectLightDiffuse", ContentManager::DirectionalLights[0]->GetDiffuse());
+        EditorUI::CreateLightSpecularOptions("DirectLightSpecular", ContentManager::DirectionalLights[0]->GetSpecular());
+        EditorUI::CreateLightAmbientOptions("DirectLightAmbient", ContentManager::DirectionalLights[0]->GetAmbient());
 
         ImGui::Text("Direction");
         EditorUI::CreateLightDirectionOptions("Direction");
@@ -103,14 +103,14 @@ void EditorUI::ShowMainMenu()
         */
 
         ImGui::Text("Spot Light Position");
-        ImGui::SliderFloat("Pos X: ", &ContentManager::SpotLights["0"]->GetWorldPosition().x, -100.f, 100.f);
-        ImGui::SliderFloat("Pos Y: ", &ContentManager::SpotLights["0"]->GetWorldPosition().y, -100.f, 100.f);
-        ImGui::SliderFloat("Pos Z: ", &ContentManager::SpotLights["0"]->GetWorldPosition().z, -100.f, 100.f);
+        ImGui::SliderFloat("Pos X: ", &ContentManager::SpotLights[0]->GetWorldPosition().x, -100.f, 100.f);
+        ImGui::SliderFloat("Pos Y: ", &ContentManager::SpotLights[0]->GetWorldPosition().y, -100.f, 100.f);
+        ImGui::SliderFloat("Pos Z: ", &ContentManager::SpotLights[0]->GetWorldPosition().z, -100.f, 100.f);
 
         ImGui::Text("Spot Light Direction");
-        ImGui::SliderFloat("Dir X: ", &ContentManager::SpotLights["0"]->GetDirection().x, -1.f, 1.f);
-        ImGui::SliderFloat("Dir Y: ", &ContentManager::SpotLights["0"]->GetDirection().y, -1.f, 1.f);
-        ImGui::SliderFloat("Dir Z: ", &ContentManager::SpotLights["0"]->GetDirection().z, -1.f, 1.f);
+        ImGui::SliderFloat("Dir X: ", &ContentManager::SpotLights[0]->GetDirection().x, -1.f, 1.f);
+        ImGui::SliderFloat("Dir Y: ", &ContentManager::SpotLights[0]->GetDirection().y, -1.f, 1.f);
+        ImGui::SliderFloat("Dir Z: ", &ContentManager::SpotLights[0]->GetDirection().z, -1.f, 1.f);
 
         ImGui::EndChild();
         ImGui::EndMenu();
@@ -144,9 +144,9 @@ void EditorUI::ShowMainMenu()
 
     if (ImGui::BeginMenu("Shadow Map Options"))
     {
-        ImGui::InputFloat("Light Frustrum Position X: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().x);
-        ImGui::InputFloat("Light Frustrum Position Y: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().y);
-        ImGui::InputFloat("Light Frustrum Position Z: ", &ContentManager::DirectionalLights["0"]->GetWorldPosition().z);
+        ImGui::InputFloat("Light Frustrum Position X: ", &ContentManager::DirectionalLights[0]->GetWorldPosition().x);
+        ImGui::InputFloat("Light Frustrum Position Y: ", &ContentManager::DirectionalLights[0]->GetWorldPosition().y);
+        ImGui::InputFloat("Light Frustrum Position Z: ", &ContentManager::DirectionalLights[0]->GetWorldPosition().z);
         ImGui::EndMenu();
     }
 
@@ -168,9 +168,18 @@ void EditorUI::ShowMainMenu()
 
     if (ImGui::BeginMenu("Save Scene"))
     {
-        if (ImGui::Button("Save Scene Objects")) DataHelper::SaveScene(ContentManager::EntitiesByID);
+        if (ImGui::Button("Save Scene Objects")) DataHelper::SaveScene(ContentManager::EntitiesByID, "test.json");
+            
+        if (ImGui::Button("Load Scene"))
+        {
+            DataHelper::LoadScene(std::string("D:/Projetos/c++/OpenGL/VoidEngine/res/saved/scene.json").c_str(), ContentManager::EntitiesByID);
+
+        }
+
         ImGui::EndMenu();
     }
+
+
 
 
     //if (ImGui::BeginMenu("Colors"))
@@ -289,25 +298,25 @@ void EditorUI::CreateLightAmbientOptions(std::string id, glm::vec3& rgb)
 
 void EditorUI::CreateLightDirectionOptions(std::string id)
 {
-    glm::vec3 newDir = ContentManager::DirectionalLights["0"]->GetDirection();
+    glm::vec3 newDir = ContentManager::DirectionalLights[0]->GetDirection();
 
     ImGui::SliderFloat("X: ", &newDir.x, -1, 0);
     ImGui::SliderFloat("Y: ", &newDir.y, -1 , 0);
     ImGui::SliderFloat("Z: ", &newDir.z, -1 , 0);
 
-    ContentManager::DirectionalLights["0"]->SetDirection(newDir) ;
+    ContentManager::DirectionalLights[0]->SetDirection(newDir) ;
 }
 
-void EditorUI::CreateLightLinearAttenuationOption(std::string id)
+void EditorUI::CreateLightLinearAttenuationOption(std::string id, int index)
 {
     std::string LinearID = ("Linear R##" + id);
-    ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[id]->GetLinear(), 0.09f);
+    ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[index]->GetLinear(), 0.09f);
 }
 
-void EditorUI::CreateLightQuadraticAttenuationOption(std::string id)
+void EditorUI::CreateLightQuadraticAttenuationOption(std::string id, int index)
 {
     std::string LinearID = ("Quadratic R##" + id);
-    ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[id]->GetQuadratic(), 0.032f);
+    ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[index]->GetQuadratic(), 0.032f);
 }
 
 void EditorUI::CreateEntitiesSelectionOptions()
