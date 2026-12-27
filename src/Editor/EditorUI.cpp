@@ -82,8 +82,8 @@ void EditorUI::ShowMainMenu()
             EditorUI::CreateLightSpecularOptions(id, ContentManager::PointLights[i]->GetSpecular());
             EditorUI::CreateLightAmbientOptions(id, ContentManager::PointLights[i]->GetAmbient());
             ImGui::Text("Attenuation %id", id);
-            EditorUI::CreateLightLinearAttenuationOption(id, i);
-            EditorUI::CreateLightQuadraticAttenuationOption(id, i);
+            EditorUI::CreateLightLinearAttenuationOption(id, ContentManager::PointLights[i]->GetLinear(), i);
+            EditorUI::CreateLightQuadraticAttenuationOption(id, ContentManager::PointLights[i]->GetQuadratic(), i);
             ImGui::Separator();
         }
 
@@ -101,6 +101,21 @@ void EditorUI::ShowMainMenu()
         /*
         *  SPOT LIGHT
         */
+
+        for (int i = 0; i < ContentManager::SpotLights.size(); i++)
+        {
+            std::string id = std::string("spotLight" + std::to_string(i));
+            ImGui::Text("Spot Light %id", id);
+            ImGui::Text("Color %id", id);
+            EditorUI::CreateLightColorOptions(id, ContentManager::SpotLights[i]->GetColor());
+            EditorUI::CreateLightDiffuseOptions(id, ContentManager::SpotLights[i]->GetDiffuse());
+            EditorUI::CreateLightSpecularOptions(id, ContentManager::SpotLights[i]->GetSpecular());
+            EditorUI::CreateLightAmbientOptions(id, ContentManager::SpotLights[i]->GetAmbient());
+            ImGui::Text("Attenuation %id", id);
+            EditorUI::CreateLightLinearAttenuationOption(id, ContentManager::SpotLights[i]->GetLinear(), i);
+            EditorUI::CreateLightQuadraticAttenuationOption(id, ContentManager::SpotLights[i]->GetQuadratic(), i);
+            ImGui::Separator();
+        }
 
         ImGui::Text("Spot Light Position");
         ImGui::SliderFloat("Pos X: ", &ContentManager::SpotLights[0]->GetWorldPosition().x, -100.f, 100.f);
@@ -232,7 +247,6 @@ void EditorUI::StartUIFrame()
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
-
 }
 
 void EditorUI::EndUIFrame()
@@ -307,13 +321,13 @@ void EditorUI::CreateLightDirectionOptions(std::string id)
     ContentManager::DirectionalLights[0]->SetDirection(newDir) ;
 }
 
-void EditorUI::CreateLightLinearAttenuationOption(std::string id, int index)
+void EditorUI::CreateLightLinearAttenuationOption(std::string id, float& linear, int index)
 {
     std::string LinearID = ("Linear R##" + id);
     ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[index]->GetLinear(), 0.09f);
 }
 
-void EditorUI::CreateLightQuadraticAttenuationOption(std::string id, int index)
+void EditorUI::CreateLightQuadraticAttenuationOption(std::string id, float& quadratic, int index)
 {
     std::string LinearID = ("Quadratic R##" + id);
     ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[index]->GetQuadratic(), 0.032f);
@@ -359,16 +373,26 @@ void EditorUI::ShowEntityNormals(Entity* entity)
 
 void EditorUI::CreateCameraOptions()
 {
-    static bool mouseEnabled = true;
+   /* static bool mouseEnabled = true;
     ImGui::MenuItem("Mouse Enabled", "", &mouseEnabled);
-    ContentManager::IsMouseEnabled = mouseEnabled;
+    ContentManager::Cameras[eCameraMode::Free]->SetMouseInputIsValid(mouseEnabled);
+    
+    if (mouseEnabled)
+    {
+        glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+    }
 
-    static float f = 10.f;
-    static int n = 0;
-    ImGui::SliderFloat("Camera Speed", &f, 0.0f, 10000.0f);
-    ContentManager::Cameras[eCameraMode::Free]->SetMoveSpeed(f);
+    else
+    {
+        glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }*/
 
-    ImGui::InputFloat("Speed", &f, 0.1f);
+    static float cameraSpeed = 10.f;
+
+    ImGui::SliderFloat("Camera Speed", &cameraSpeed, 0.0f, 10000.0f);
+    ContentManager::Cameras[eCameraMode::Free]->SetMoveSpeed(cameraSpeed);
+
+    ImGui::InputFloat("Speed", &cameraSpeed, 0.1f);
     ImGui::SliderFloat("Field Of View: ", &ContentManager::Cameras[eCameraMode::Free]->GetFov(), 1.f, 360.f);
     ImGui::SliderFloat("Near Plane: ", &ContentManager::Cameras[eCameraMode::Free]->GetNearPlane(), 1.f, 10.f);
     ImGui::SliderFloat("Far Plane: ", &ContentManager::Cameras[eCameraMode::Free]->GetFarPlane(), 100.f, 10000.f);

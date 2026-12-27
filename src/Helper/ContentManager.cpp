@@ -29,8 +29,8 @@ int                                                             ContentManager::
 
 void ContentManager::SetMouseInputMode(bool isEnabled)
 {
-    if (isEnabled)     glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-    else               glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+    //if (isEnabled)     glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    //else               glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
 }
 
 Shader* ContentManager::LoadShader(const char* vertexSource, const char* fragmentSource, eRenderMode renderMode, const char* geometrySource)

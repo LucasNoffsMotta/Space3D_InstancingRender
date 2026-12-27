@@ -70,6 +70,9 @@ void Camera::SetMoveSpeed(float newSpeed)
 
 void Camera::HandleKeybordInput(InputManager* controller)
 {
+	//Test
+	std::cout << "Is Paused: " << controller->Inputs[eInput::Pause] << std::endl;
+
 	if (controller->Inputs[eInput::None] == true || mode == eCameraMode::TopDown)
 	{
 		return;
@@ -96,6 +99,23 @@ void Camera::HandleKeybordInput(InputManager* controller)
 	{
 
 		CameraPos += (glm::normalize(glm::cross(CameraFront, CameraUp)) * MoveSpeed) * TimeHelper::GetDeltaTime();
+	}
+
+	if (controller->Inputs[eInput::Pause])
+	{
+		//If is not paused, then pause
+		if (GetIfMouseInputIsValid())
+		{
+			SetMouseInputIsValid(false);
+			glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+		}
+
+		//Else, should unpause
+		else
+		{
+			SetMouseInputIsValid(true);
+			glfwSetInputMode(ContentManager::mainWindow, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+		}
 	}
 }
 
@@ -142,27 +162,23 @@ void Camera::CalculateProjection()
 	FrustrumPerspectiveProjection = glm::perspective(glm::radians(15.f), 1.f, nearPlane, farPlane);
 }
 
-bool Camera::GetIsPaused()
+bool Camera::GetIfMouseInputIsValid()
 {
-	return mode == eCameraMode::Paused;
+	return this->acceptMouseInput;
 }
 
-void Camera::SetIsPaused(bool isPaused)
+void Camera::SetMouseInputIsValid(bool isEnabled)
 {
-	if (isPaused) mode = eCameraMode::Paused;
-	else
-	{
-		mode = eCameraMode::Free;
-	}
+	this->acceptMouseInput = isEnabled;
 }
 
 glm::mat4 Camera::Update(InputManager* controller)
 {
 	glm::mat4 view = CalculateView();
 
-	if (GetIsPaused()) return view;
+	// if (!GetIfMouseInputIsValid()) return view;
 
-	if (mode == eCameraMode::Free)
+	if (mode == eCameraMode::Free && GetIfMouseInputIsValid())
 	{
 		HandleMouseInput(controller->mouseX, controller->mouseY);
 	}

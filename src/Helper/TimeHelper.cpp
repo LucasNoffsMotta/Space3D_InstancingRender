@@ -27,7 +27,7 @@ void TimeHelper::Update()
 
 void TimeHelper::ShowFps()
 {
-	std::cout << "FPS: " << FPS << std::endl;
+	//std::cout << "FPS: " << FPS << std::endl;
 }
 
 void TimeHelper::CountFrames(bool shouldCount, int& num)

@@ -50,7 +50,7 @@ const string DataHelper::POSITION_Z = "position_z";
  const string DataHelper::ENTITIES = "Entities";
  const string DataHelper::POINT_LIGHTS = "PointLights";
 
- const string ROOT_FOLDER = "D:/Projetos/c++/OpenGL/VoidEngine/res/saved";
+ const string DataHelper::ROOT_FOLDER = "D:/Projetos/c++/OpenGL/VoidEngine/res/saved";
 
 Document DataHelper::GetJsonDocument(string path, bool& error)
 {
@@ -197,7 +197,6 @@ bool DataHelper::SaveScene(std::unordered_map<int, Entity*> entitiesById, string
         writer.Key(POINT_LIGHT_COLOR_B);
         writer.Double(ContentManager::PointLights[i]->GetColor().z);
 
-
         writer.Key(POINT_LIGHT_DIFFUSE_R);
         writer.Double(ContentManager::PointLights[i]->GetDiffuse().x);
 
@@ -207,7 +206,6 @@ bool DataHelper::SaveScene(std::unordered_map<int, Entity*> entitiesById, string
         writer.Key(POINT_LIGHT_DIFFUSE_B);
         writer.Double(ContentManager::PointLights[i]->GetDiffuse().z);
 
-
         writer.Key(POINT_LIGHT_SPEC_R);
         writer.Double(ContentManager::PointLights[i]->GetSpecular().x);
 
@@ -216,7 +214,6 @@ bool DataHelper::SaveScene(std::unordered_map<int, Entity*> entitiesById, string
 
         writer.Key(POINT_LIGHT_SPEC_B);
         writer.Double(ContentManager::PointLights[i]->GetSpecular().z);
-
 
         writer.Key(POINT_LIGHT_AMBIENT_R);
         writer.Double(ContentManager::PointLights[i]->GetAmbient().x);
@@ -234,7 +231,7 @@ bool DataHelper::SaveScene(std::unordered_map<int, Entity*> entitiesById, string
     writer.EndObject();
 
     FILE* fp; 
-    fopen_s(&fp, std::string("D:/Projetos/c++/OpenGL/VoidEngine/res/saved/" + fileName).c_str(), "w");
+    fopen_s(&fp, std::string(ROOT_FOLDER + fileName).c_str(), "w");
     if (!fp) return false;
   
     fprintf(fp, "%s", sb.GetString());

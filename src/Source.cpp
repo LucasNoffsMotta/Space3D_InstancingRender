@@ -78,7 +78,6 @@ int main()
     {
         //Per frame logic
         TimeHelper::Update();
-        TimeHelper::ShowFps();
 
         float currentFrame = glfwGetTime();
         dt = currentFrame - lastFrame;

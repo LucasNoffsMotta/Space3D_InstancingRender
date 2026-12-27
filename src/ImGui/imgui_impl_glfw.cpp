@@ -896,7 +896,7 @@ static void ImGui_ImplGlfw_UpdateMouseCursor()
                 bd->LastMouseCursor = cursor;
             }
 #endif
-            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+          //  glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         }
     }
 }

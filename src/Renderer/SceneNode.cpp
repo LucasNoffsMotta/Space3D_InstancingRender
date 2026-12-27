@@ -342,8 +342,6 @@ void SceneNode::SetViewMatrix(eCameraMode mode)
 		break;
 	case Attached:
 		break;
-	case Paused:
-		break;
 	case EnviromentMap:
 		break;
 	default:

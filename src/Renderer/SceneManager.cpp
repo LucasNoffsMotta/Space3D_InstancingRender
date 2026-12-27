@@ -219,7 +219,7 @@ void SceneManager::LoadGlobalLigths()
     //SPOT
     glm::vec3 spotPos = glm::vec3(9.f, 6.f, 1.f);
     glm::vec3 direction = glm::vec3(0.f, -0.5, -2.f);
-    glm::vec3 spotColor = glm::vec3(1.f, 1.f, 0.1f);
+    glm::vec3 spotColor = glm::vec3(1.f, 0.5f, 0.1f);
 
     for (int i = 0; i < ContentManager::MAX_SPOT_LIGHTS; i++)
     {
@@ -228,6 +228,7 @@ void SceneManager::LoadGlobalLigths()
         ContentManager::SpotLights[i]->SetPosition(spotPos);
         ContentManager::SpotLights[i]->SetDirection(direction);
         GlobalLights.push_back(ContentManager::SpotLights[i].get());
+        spotPos.x += 25.f;
     }
 }
 
