@@ -33,6 +33,7 @@ public:
     Material material;
     Material& GetMaterial();
     Mesh();
-    Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int primitive, int layouts = 3);
+    Mesh(std::string mName, std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int primitive, int layouts = 3);
     void Draw(Shader& shader, bool useInstanced, int instancedAmmount = 1);
+    std::string meshName;
 };

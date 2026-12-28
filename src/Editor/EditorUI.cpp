@@ -75,13 +75,12 @@ void EditorUI::ShowMainMenu()
         for (int i = 0; i < ContentManager::MAX_POINT_LIGHTS; i++)
         {
             std::string id = std::to_string(i);
-            ImGui::Text("Point Light %id", id);
-            ImGui::Text("Color %id", id);
+            ImGui::Text(std::string("Point Light " + id).c_str());
             EditorUI::CreateLightColorOptions(id, ContentManager::PointLights[i]->GetColor());
             EditorUI::CreateLightDiffuseOptions(id, ContentManager::PointLights[i]->GetDiffuse());
             EditorUI::CreateLightSpecularOptions(id, ContentManager::PointLights[i]->GetSpecular());
             EditorUI::CreateLightAmbientOptions(id, ContentManager::PointLights[i]->GetAmbient());
-            ImGui::Text("Attenuation %id", id);
+            ImGui::Text(std::string("Attenuation - PL" + id).c_str());
             EditorUI::CreateLightLinearAttenuationOption(id, ContentManager::PointLights[i]->GetLinear(), i);
             EditorUI::CreateLightQuadraticAttenuationOption(id, ContentManager::PointLights[i]->GetQuadratic(), i);
             ImGui::Separator();
@@ -90,7 +89,6 @@ void EditorUI::ShowMainMenu()
         ///DIR LIGHTS
 
         ImGui::Text("Direct Light");
-        ImGui::Text("Color");
         EditorUI::CreateLightDiffuseOptions("DirectLightDiffuse", ContentManager::DirectionalLights[0]->GetDiffuse());
         EditorUI::CreateLightSpecularOptions("DirectLightSpecular", ContentManager::DirectionalLights[0]->GetSpecular());
         EditorUI::CreateLightAmbientOptions("DirectLightAmbient", ContentManager::DirectionalLights[0]->GetAmbient());
@@ -104,14 +102,13 @@ void EditorUI::ShowMainMenu()
 
         for (int i = 0; i < ContentManager::SpotLights.size(); i++)
         {
-            std::string id = std::string("spotLight" + std::to_string(i));
-            ImGui::Text("Spot Light %id", id);
-            ImGui::Text("Color %id", id);
+            std::string id = std::to_string(i);
+            ImGui::Text(std::string("Spot Light " + id).c_str());
             EditorUI::CreateLightColorOptions(id, ContentManager::SpotLights[i]->GetColor());
             EditorUI::CreateLightDiffuseOptions(id, ContentManager::SpotLights[i]->GetDiffuse());
             EditorUI::CreateLightSpecularOptions(id, ContentManager::SpotLights[i]->GetSpecular());
             EditorUI::CreateLightAmbientOptions(id, ContentManager::SpotLights[i]->GetAmbient());
-            ImGui::Text("Attenuation %id", id);
+            ImGui::Text(std::string("Attenuation - SL" + id).c_str());
             EditorUI::CreateLightLinearAttenuationOption(id, ContentManager::SpotLights[i]->GetLinear(), i);
             EditorUI::CreateLightQuadraticAttenuationOption(id, ContentManager::SpotLights[i]->GetQuadratic(), i);
             ImGui::Separator();
@@ -354,7 +351,7 @@ void EditorUI::CreateMeshReflectiveSliderOptions(Entity* entity)
 {
     for (int i = 0; i < entity->GetModel()->GetMeshes().size(); i++)
     {
-        std::string mesh = ("Mesh ##" + std::to_string(entity->GetID()) + std::to_string(i) + " - Set Shininess");
+        std::string mesh = (entity->GetModel()->GetMeshes().at(i).meshName + std::to_string(i) + " - Set Shininess");
         ImGui::SliderFloat(mesh.c_str(), &entity->GetModel()->GetMeshes().at(i).material.GetShininess(), 0, 1000);
     }
 }
@@ -367,9 +364,9 @@ void EditorUI::CreateRotateEntityOptions(Entity* entity)
 
 void EditorUI::ShowEntityNormals(Entity* entity)
 {
-    std::string mesh = ("Active Normal Display " + std::to_string(entity->GetID()));
-    ImGui::Text(std::string("Display Normals ##").c_str());
-    ImGui::Checkbox(mesh.c_str(), &entity->GetDisplayNormals());
+    std::string model = ("Active Normal Display " + entity->GetModel()->GetModelName());
+    ImGui::Text(std::string("Display Normals").c_str());
+    ImGui::Checkbox(model.c_str(), &entity->GetDisplayNormals());
 }
 
 void EditorUI::ScaleEntity(Entity* entity)

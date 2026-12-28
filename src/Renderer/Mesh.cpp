@@ -64,12 +64,13 @@ Mesh::Mesh()
 {
 }
 
-Mesh::Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int primitive, int layouts)
+Mesh::Mesh(std::string mName, std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int primitive, int layouts)
 {
 	this->primitive = primitive;
 	this->vertices = vertices;
 	this->indices = indices;
 	this->material = Material(textures, color, shininess, ior);
+	this->meshName = mName;
 	setupMesh(layouts);
 }
 

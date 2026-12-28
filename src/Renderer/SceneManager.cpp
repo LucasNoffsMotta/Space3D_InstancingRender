@@ -82,6 +82,7 @@ void SceneManager::LoadModelsAndSetPositions()
     Texture grassFloor = Texture("res/textures/woodenFloor.jpg", true);
     grassFloor.SetTextureType(eTextureType::Diffuse);
     Model* floor = new Model();
+    floor->SetModelName("Floor");
     floor->Load2DQuadTextureMesh(grassFloor, 200, 500);
     Texture specularFloor = grassFloor;
     specularFloor.SetTextureType(eTextureType::Specular);
@@ -102,8 +103,10 @@ void SceneManager::LoadModelsAndSetPositions()
     Model* transparentWindow = new Model();
     Model* frameBufferTestModel = new Model();
     Model* skyBoxCube = new Model();
+    
 
     Model* testCube = new Model();
+    testCube->SetModelName("Test Cube");
 
     testCube->Load3DCube("res/textures/grass_floor.jpg");
 

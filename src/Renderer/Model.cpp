@@ -170,7 +170,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
     }
 
     return Mesh
-    (vertices, indices, textures, meshColor, shininess, ior, primitive);
+    (mesh->mName.C_Str(), vertices, indices, textures, meshColor, shininess, ior, primitive);
 }
 
 void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
@@ -190,7 +190,7 @@ void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
     1, 2, 3   
     };
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
+    Mesh mesh = Mesh("default", vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
     meshes.push_back(mesh);
 }
 
@@ -210,7 +210,7 @@ void Model::Load2DQuadTextureMesh(Texture& texture, float shinines, float uvFact
     1, 2, 3
     };
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
+    Mesh mesh = Mesh("default", vertices, indices, textures, color, shininess, ior, GL_TRIANGLES);
     meshes.push_back(mesh);
 }
 
@@ -251,7 +251,7 @@ void Model::Load3DCubeMap(Texture& texture)
     glm::vec4 color = glm::vec4(0);
     float s = 1.f;
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1, GL_TRIANGLES);
+    Mesh mesh = Mesh("default", vertices, indices, textures, color, s, 1, GL_TRIANGLES);
 
     meshes.push_back(mesh);
 }
@@ -417,7 +417,7 @@ void Model::Load3DCube(const char* texturePath)
     glm::vec4 color = glm::vec4(0);
     float s = 1.f;
 
-    Mesh mesh = Mesh(vertices, indices, textures, color, s, 1, GL_TRIANGLES);
+    Mesh mesh = Mesh("default", vertices, indices, textures, color, s, 1, GL_TRIANGLES);
 
     meshes.push_back(mesh);
 }
