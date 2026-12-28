@@ -422,6 +422,16 @@ void Model::Load3DCube(const char* texturePath)
     meshes.push_back(mesh);
 }
 
+void Model::SetModelName(std::string name)
+{
+    this->modelName = name;
+}
+
+std::string Model::GetModelName()
+{
+    return this->modelName;
+}
+
 //TODO: NEED TO FIX THE TEXTURE COORS ON A UNTEXTURED MODEL FROM BLENDER
 void Model::SetNewTexturelForSingleMesh(int meshIndex, int textureIndex, Texture& newTexture)
 {

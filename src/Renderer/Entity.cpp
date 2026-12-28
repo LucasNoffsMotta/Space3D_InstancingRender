@@ -11,7 +11,7 @@ void Entity::SetScale(glm::vec3& newScale)
     this->scale = newScale;
 }
 
-glm::vec3 Entity::GetWorldPosition()
+glm::vec3& Entity::GetWorldPosition()
 {
     return this->worldPosition;
 }
@@ -21,7 +21,7 @@ void Entity::SetDisplayNormalsMode(bool displayNormals)
     this->displayNormals = displayNormals;
 }
 
-glm::vec3 Entity::GetScale()
+glm::vec3& Entity::GetScale()
 {
     return this->scale;
 }

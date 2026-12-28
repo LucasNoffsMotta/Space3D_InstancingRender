@@ -71,8 +71,8 @@ public:
 	void SetDisplayNormalsMode(bool displayNormals);
 	void SetWorldPosition(glm::vec3& newPos);
 	void SetScale(glm::vec3& newScale);
-	glm::vec3 GetWorldPosition();
-	glm::vec3 GetScale();
+	glm::vec3& GetWorldPosition();
+	glm::vec3& GetScale();
 	int GetID();
 	void SetID(int lastID);
 	void Draw(Shader* shader);

@@ -67,7 +67,7 @@ struct PointLight
 };
 
 #define MAX_POINTLIGHTS  10
-#define MAX_SPOTLIGHTS  1
+#define MAX_SPOTLIGHTS  10
 
 uniform PointLight pointLight[MAX_POINTLIGHTS];
 uniform SpotLight spotLight[MAX_SPOTLIGHTS];

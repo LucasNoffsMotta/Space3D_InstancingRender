@@ -28,6 +28,8 @@ private:
     void SetUpMeshesInstancedVao(int amount);
     void InitInstancesTranslations(float offSet);
     std::vector<Vertex> LoadCustomPrimitiveMesh(ePrimitive primitive, float uvFactor);
+    std::string modelName;
+
 
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, eTextureType eType);
 
@@ -59,6 +61,9 @@ public:
     float& GetRoll() { return this->Roll; };
     float& GetYaw() { return this->Yaw; };
     float& GetPitch() { return this->Pitch; };
+
+    void SetModelName(std::string name);
+    std::string GetModelName();
 
     void SetNewTexturelForSingleMesh(int meshIndex, int textureIndex, Texture& newTexture);
     void PushNewTexture(Texture& newTexture);

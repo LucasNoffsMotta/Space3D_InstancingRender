@@ -42,13 +42,13 @@ public:
 	static void CreateMeshReflectiveSliderOptions(Entity* entity);
 	static void CreateRotateEntityOptions(Entity* entity);
 	static void ShowEntityNormals(Entity* entity);
+	static void ScaleEntity(Entity* entity);
 
 	//Camera
 	static void CreateCameraOptions();
 
 	//Show info
 	static void ShowAppInfo();
-	static void DisplayCameraInfo();
 	static void ShowMainMenuBar();
 
 

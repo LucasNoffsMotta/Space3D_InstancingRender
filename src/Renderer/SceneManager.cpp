@@ -73,6 +73,7 @@ void SceneManager::LoadModelsAndSetPositions()
     Model* spiderMan = ContentManager::LoadModel("/spiderman/Spiderman.obj", "spider");
     Model* tree = ContentManager::LoadModel("/LowPolyTree/LowPolyTree.obj", "tree");
     Model* church = ContentManager::LoadModel("/Church/MedievalChurchInterior.obj", "church");
+    Model* charizard = ContentManager::LoadModel("/Charizard/Charizard.obj", "chairzard");
 
     /*
     *  TEXTURED FLOOR:
@@ -156,6 +157,7 @@ void SceneManager::LoadModelsAndSetPositions()
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
   //  ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, church, glm::vec3(5.f, 0.f, 1.f), glm::vec3(0.25f), 0.f, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, charizard, glm::vec3(25.f, 0.f, 1.f), glm::vec3(1.f), 0.f, false, false);
     // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);

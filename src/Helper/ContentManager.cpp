@@ -49,6 +49,7 @@ Model* ContentManager::LoadModel(std::string modelpath, std::string name)
 {
     std::string fullPath = "res/models" + modelpath;
     Models[name] = new Model(fullPath.c_str());
+    Models[name]->SetModelName(name);
     return Models[name];
 }
 

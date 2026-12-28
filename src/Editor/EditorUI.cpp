@@ -341,11 +341,12 @@ void EditorUI::CreateEntitiesSelectionOptions()
 
         if (!entity) continue;
 
-        std::string label = ("Entity " + std::to_string(i) + "Set Is Active " + std::to_string(i));
+        std::string label = ("Entity " + entity->GetModel()->GetModelName() + " - Set Is Active " + std::to_string(i));
         ImGui::Checkbox(label.c_str(), &entity->GetModelIsActive());
         CreateMeshReflectiveSliderOptions(entity);
         CreateRotateEntityOptions(entity);
         ShowEntityNormals(entity);
+        ScaleEntity(entity);
     }
 }
 
@@ -366,9 +367,21 @@ void EditorUI::CreateRotateEntityOptions(Entity* entity)
 
 void EditorUI::ShowEntityNormals(Entity* entity)
 {
-    std::string mesh = ("Active Normal Display ##" + std::to_string(entity->GetID()));
+    std::string mesh = ("Active Normal Display " + std::to_string(entity->GetID()));
     ImGui::Text(std::string("Display Normals ##").c_str());
     ImGui::Checkbox(mesh.c_str(), &entity->GetDisplayNormals());
+}
+
+void EditorUI::ScaleEntity(Entity* entity)
+{
+    ImGui::Text(std::string("Scale X").c_str());
+    ImGui::SliderFloat(std::string(std::to_string(entity->GetID()) + "Scale X").c_str(), &entity->GetScale().x, 0.1f, 2000.f);
+
+    ImGui::Text(std::string("Scale Y").c_str());
+    ImGui::SliderFloat(std::string(std::to_string(entity->GetID()) + "Scale Y").c_str(), &entity->GetScale().y, 0.1f, 2000.f);
+
+    ImGui::Text(std::string("Scale Z").c_str());
+    ImGui::SliderFloat(std::string(std::to_string(entity->GetID()) + "Scale Z").c_str(), &entity->GetScale().z, 0.1f, 2000.f);
 }
 
 void EditorUI::CreateCameraOptions()
